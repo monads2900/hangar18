@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>invoicer · Overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.md h2{font-size:16px;font-weight:600;margin:0 0 8px;color:#f4f4f8}
+.md h3{font-size:13px;font-weight:600;margin:18px 0 6px;color:#e6e6ef}
+.md p{margin:0 0 10px;line-height:1.6;color:#c4c4d0}
+.md ul{margin:0 0 10px;padding-left:18px;line-height:1.7;color:#c4c4d0}
+.md code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(255,255,255,.06);color:#e6e6ef;padding:1px 5px;border-radius:4px}
+.md pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:#0c0c11;border:1px solid rgba(255,255,255,.06);color:#d6d6e0;padding:10px 12px;border-radius:6px;margin:0 0 10px;overflow-x:auto;line-height:1.6}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; background: #111118; font-family: Inter, system-ui, sans-serif; font-size: 13px; color: #e6e6ef">
+<dc-import name="ProjectRail" active="invoicer" hint-size="56px,100%"></dc-import>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+  <dc-import name="ProjectHeader" active="overview" hint-size="100%,136px"></dc-import>
+
+  <main style="flex: 1; width: 100%; max-width: 1120px; box-sizing: border-box; margin: 0 auto; padding: 24px 32px 32px; display: flex; flex-direction: column">
+
+    <section style="flex: 1; min-height: 480px; display: flex; flex-direction: column; background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid rgba(255,255,255,.06)">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div role="group" aria-label="Choose file" style="display: inline-flex; padding: 3px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.06); border-radius: 8px">
+            <button type="button" onClick="{{toReadme}}" style="{{readmeTab}}">README.md</button>
+            <button type="button" onClick="{{toClaude}}" style="{{claudeTab}}">CLAUDE.md</button>
+          </div>
+          <sc-if value="{{isClaude}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 11px; color: #8b8b9c">48 lines</span>
+          </sc-if>
+        </div>
+        <button type="button" style="min-height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #9d9daf; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">Edit</button>
+      </div>
+      <sc-if value="{{isReadme}}" hint-placeholder-val="{{ true }}">
+      <div class="md" style="flex: 1; padding: 20px 24px 16px">
+        <h2>invoicer</h2>
+        <p>Small invoicing app for freelance work: clients, hours, PDF invoices and payment status.</p>
+        <h3>Run locally</h3>
+        <pre>docker compose -f compose.yaml -f compose.local.yaml up -d</pre>
+        <p>Frontend on <code>:41002</code>, API on <code>:41012</code>. Uses the shared Postgres with role <code>invoicer</code>.</p>
+        <h3>Stack</h3>
+        <ul>
+          <li>SvelteKit frontend</li>
+          <li>FastAPI backend</li>
+          <li>Postgres 16</li>
+        </ul>
+      </div>
+      </sc-if>
+      <sc-if value="{{isClaude}}" hint-placeholder-val="{{ false }}">
+      <div class="md" style="flex: 1; padding: 20px 24px 16px">
+        <h2>Working on invoicer</h2>
+        <p>Log new features and bugs in devhub as you find them. Ask before opening a branch for a feature or fix.</p>
+        <h3>Conventions</h3>
+        <ul>
+          <li>Branches: <code>feat/</code>, <code>fix/</code>, <code>review/</code></li>
+          <li>Run <code>make test</code> before every commit</li>
+          <li>Money is stored in cents, never floats</li>
+        </ul>
+        <h3>Skills available</h3>
+        <ul>
+          <li><code>/playwright</code> for UI checks and screenshots</li>
+          <li><code>/sonar</code> for a code quality run</li>
+        </ul>
+      </div>
+      </sc-if>
+    </section>
+
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { file: 'readme' }; }
+  renderVals() {
+    const isReadme = this.state.file === 'readme';
+    const tab = (on) => 'min-height: 26px; padding: 0 12px; border: 0; border-radius: 6px; font-family: \'JetBrains Mono\', ui-monospace, monospace; font-size: 12px; font-weight: 500; cursor: pointer; ' + (on ? 'background: rgba(255,255,255,.10); color: #f4f4f8' : 'background: transparent; color: #9d9daf');
+    return {
+      isReadme,
+      isClaude: !isReadme,
+      readmeTab: tab(isReadme),
+      claudeTab: tab(!isReadme),
+      toReadme: () => this.setState({ file: 'readme' }),
+      toClaude: () => this.setState({ file: 'claude' })
+    };
+  }
+}
+</script>
+</body>
+</html>

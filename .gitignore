@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+*.log
+
+# Local, not part of the project
+.git-sha1-backup/
+.scannerwork/
+scraps/*.zip

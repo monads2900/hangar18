@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>invoicer · Overview (phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.md{color:#c4c4d0;line-height:1.65}
+.md:focus{outline:none}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md h2{font-size:15px;font-weight:600;margin:14px 0 8px;color:#f4f4f8}
+.md h3{font-size:13.5px;font-weight:600;margin:14px 0 6px;color:#ececf3}
+.md h4{font-size:12.5px;font-weight:600;margin:12px 0 4px;color:#d6d6e0}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:20px}
+.md ul.tasks{list-style:none;padding-left:0}
+.md ul.tasks li{display:flex;align-items:center;gap:8px}
+.md ul.tasks input{margin:0;accent-color:#8088ff}
+.md a{color:#b4b9ff}
+.md code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(255,255,255,.06);color:#e6e6ef;padding:1px 5px;border-radius:4px}
+.md pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;background:#0c0c11;border:1px solid rgba(255,255,255,.06);color:#d6d6e0;padding:10px 12px;border-radius:6px;margin:0 0 8px;overflow-x:auto}
+.md table{border-collapse:collapse;margin:0 0 8px;font-size:12.5px}
+.md th,.md td{border:1px solid rgba(255,255,255,.10);padding:6px 10px;text-align:left}
+.md th{background:rgba(255,255,255,.04);font-weight:600;color:#e6e6ef}
+.ph:empty::before{content:attr(data-placeholder);color:#7d7d8e}
+input::placeholder{color:#7d7d8e}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(90deg)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #111118; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #e6e6ef">
+<dc-import name="MobileHeader" active="overview" hint-size="390px,96px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px">
+    <div role="group" aria-label="Choose file" style="display: inline-flex; padding: 3px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.06); border-radius: 8px">
+      <button type="button" onClick="{{toReadme}}" style="{{toReadmeTab}}">README.md</button>
+      <button type="button" onClick="{{toClaude}}" style="{{toClaudeTab}}">CLAUDE.md</button>
+    </div>
+    <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04); color: #e6e6ef; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Edit</button>
+  </div>
+  <sc-if value="{{isReadme}}" hint-placeholder-val="{{ true }}">
+  <div class="md" style="padding: 16px; background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+    <h2 style="margin-top: 0">invoicer</h2>
+    <p>Small invoicing app for freelance work: clients, hours, PDF invoices and payment status.</p>
+    <h3>Run locally</h3>
+    <pre>docker compose -f compose.yaml -f compose.local.yaml up -d</pre>
+    <p>Frontend on <code>:41002</code>, API on <code>:41012</code>. Uses the shared Postgres with role <code>invoicer</code>.</p>
+    <h3>Stack</h3>
+    <ul><li>SvelteKit frontend</li><li>FastAPI backend</li><li>Postgres 16</li></ul>
+  </div>
+  </sc-if>
+  <sc-if value="{{isClaude}}" hint-placeholder-val="{{ false }}">
+  <div class="md" style="padding: 16px; background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+    <h2 style="margin-top: 0">Working on invoicer</h2>
+    <p>Log new features and bugs in devhub as you find them. Ask before opening a branch for a feature or fix.</p>
+    <h3>Conventions</h3>
+    <ul><li>Branches: <code>feat/</code>, <code>fix/</code>, <code>review/</code></li><li>Run <code>make test</code> before every commit</li><li>Money is stored in cents, never floats</li></ul>
+  </div>
+  </sc-if>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { file: 'readme' }; }
+  renderVals() {
+    const tab = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; font-family: \'JetBrains Mono\', ui-monospace, monospace; font-size: 12px; font-weight: 500; cursor: pointer; ' + (on ? 'background: rgba(255,255,255,.10); color: #f4f4f8' : 'background: transparent; color: #9d9daf');
+    const r = this.state.file === 'readme';
+    return { isReadme: r, isClaude: !r, toReadmeTab: tab(r), toClaudeTab: tab(!r), toReadme: () => this.setState({ file: 'readme' }), toClaude: () => this.setState({ file: 'claude' }) };
+  }
+}
+</script>
+</body>
+</html>

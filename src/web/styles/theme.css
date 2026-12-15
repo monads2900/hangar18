@@ -1,0 +1,72 @@
+/* Tokens from scraps/devhub-handoff/HANDOFF.md ("Look"). */
+:root {
+  --bg: #111118;
+  --panel: #16161e;
+  --menu: #15151c;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e6e6ef;
+  --text-strong: #f4f4f8;
+  --text-body: #c4c4d0;
+  --text-muted: #8b8b9c;
+  --accent: #8088ff;
+  --button-fill: rgba(128, 136, 255, 0.16);
+  --button-border: rgba(128, 136, 255, 0.55);
+  --button-text: #c9ccff;
+  --warning: #f5a35c;
+  --success: #7ee2a4;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.ok {
+  color: var(--success);
+}
+
+.warn {
+  color: var(--warning);
+}
+
+.splash {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.splash h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.splash .status {
+  font-size: 12px;
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.rail{position:absolute;top:0;left:0;bottom:0;width:56px;background:#15151c;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;overflow:hidden;transition:width .16s ease,box-shadow .16s ease;z-index:20}
+.rail:hover,.rail:focus-within,.rail.open{width:248px;box-shadow:8px 0 24px rgba(0,0,0,.45)}
+.rail .lbl{opacity:0;transition:opacity .12s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail:hover .lbl,.rail:focus-within .lbl,.rail.open .lbl{opacity:1}
+.rail .caret{transition:transform .16s ease}
+.rail:hover .caret,.rail:focus-within .caret,.rail.open .caret{transform:rotate(180deg)}
+.rail .item:hover{background:rgba(255,255,255,.04)}
+</style>
+</helmet>
+<div style="position: relative; width: 56px; height: 100%; min-height: 640px; flex: none; font-family: Inter, system-ui, sans-serif; font-size: 13px; color: #e6e6ef">
+  <nav aria-label="Projects" class="rail {{openClass}}">
+
+    <div class="lbl" style="flex: none; padding: 10px 14px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #8b8b9c">PROJECTS · LAST EDITED</div>
+
+    <div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 6px 8px">
+      <sc-for list="{{projects}}" as="p" hint-placeholder-count="8">
+        <a href="Overview.dc.html" class="item" style="{{p.rowStyle}}">
+          <span class="lbl" style="{{p.nameStyle}}">{{p.name}}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <div style="flex: none; display: flex; align-items: center; height: 40px; padding: 0 12px; border-top: 1px solid rgba(255,255,255,.06); color: #8b8b9c">
+      <span style="width: 32px; flex: none; display: flex; justify-content: center">
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </span>
+    </div>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"invoicer"},"expanded":{"editor":"boolean","default":false},"$preview":{"width":260,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'invoicer';
+    const names = ['invoicer', 'recipe-box', 'devhub', 'plant-care', 'budget-bot', 'photo-sorter', 'homelab-dash', 'quiz-night', 'garden-log', 'dnd-tracker'];
+    return {
+      openClass: (this.props.expanded ?? false) ? 'open' : '',
+      projects: names.map((name) => {
+        const on = name === active;
+        return {
+          name,
+          rowStyle: 'display: flex; align-items: center; height: 44px; padding: 0 10px; margin-bottom: 2px; border-radius: 8px; text-decoration: none; color: #e6e6ef; background: ' + (on ? 'rgba(128,136,255,.14)' : 'transparent'),
+          nameStyle: 'font-weight: ' + (on ? '600' : '500') + '; color: ' + (on ? '#f4f4f8' : '#d6d6e0') + '; min-width: 0'
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

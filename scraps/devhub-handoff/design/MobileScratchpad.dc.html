@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>invoicer · Scratchpad (phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.md{color:#c4c4d0;line-height:1.65}
+.md:focus{outline:none}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md h2{font-size:15px;font-weight:600;margin:14px 0 8px;color:#f4f4f8}
+.md h3{font-size:13.5px;font-weight:600;margin:14px 0 6px;color:#ececf3}
+.md h4{font-size:12.5px;font-weight:600;margin:12px 0 4px;color:#d6d6e0}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:20px}
+.md ul.tasks{list-style:none;padding-left:0}
+.md ul.tasks li{display:flex;align-items:center;gap:8px}
+.md ul.tasks input{margin:0;accent-color:#8088ff}
+.md a{color:#b4b9ff}
+.md code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(255,255,255,.06);color:#e6e6ef;padding:1px 5px;border-radius:4px}
+.md pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;background:#0c0c11;border:1px solid rgba(255,255,255,.06);color:#d6d6e0;padding:10px 12px;border-radius:6px;margin:0 0 8px;overflow-x:auto}
+.md table{border-collapse:collapse;margin:0 0 8px;font-size:12.5px}
+.md th,.md td{border:1px solid rgba(255,255,255,.10);padding:6px 10px;text-align:left}
+.md th{background:rgba(255,255,255,.04);font-weight:600;color:#e6e6ef}
+.ph:empty::before{content:attr(data-placeholder);color:#7d7d8e}
+input::placeholder{color:#7d7d8e}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(90deg)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #111118; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #e6e6ef">
+<dc-import name="MobileHeader" active="scratchpad" hint-size="390px,96px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow-y: auto; ">
+<div style="display: flex; flex-direction: column; height: 100%">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.06)">
+    <div role="group" aria-label="Editor mode" style="display: inline-flex; padding: 3px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.06); border-radius: 8px">
+      <button type="button" onClick="{{toRich}}" style="{{toRichTab}}">Rich text</button>
+      <button type="button" onClick="{{toSource}}" style="{{toSourceTab}}">Markdown</button>
+    </div>
+    <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #c4c4d0">devhub/Scratchpad.md</span>
+  </div>
+  <sc-if value="{{rich}}" hint-placeholder-val="{{ true }}">
+    <div style="border-bottom: 1px solid rgba(255,255,255,.06)"><dc-import name="MdToolbar" levels="h2-h4" scroll="{{ true }}" hint-size="100%,40px"></dc-import></div>
+    <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Scratchpad" style="flex: 1; padding: 16px 14px">
+      <h2 style="margin-top: 0">Loose thoughts</h2>
+      <h3>Recurring invoices</h3>
+      <ul><li>monthly or yearly, generated on the 1st?</li><li>keep a template per client, tweak before sending</li><li>maybe skip months when no hours logged</li></ul>
+      <h3>Reminders</h3>
+      <p>Overdue after 14 days, send a friendly email. Second one after 30 days. Do I want a copy myself?</p>
+      <h3>Someday</h3>
+      <ul><li>multi-currency, only if a client asks</li><li>dark mode</li></ul>
+      <h4>Before next week</h4>
+      <ul class="tasks"><li><input type="checkbox" aria-label="Ask the accountant about the CSV columns">Ask the accountant about the CSV columns</li></ul>
+    </div>
+  </sc-if>
+  <sc-if value="{{source}}" hint-placeholder-val="{{ false }}">
+    <label for="m-pad" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Scratchpad.md</label>
+    <textarea id="m-pad" style="flex: 1; display: block; box-sizing: border-box; width: 100%; padding: 16px 14px; border: 0; background: #111118; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; line-height: 1.75; color: #d6d6e0; resize: none">{{text}}</textarea>
+  </sc-if>
+</div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'rich' }; }
+  renderVals() {
+    const tab = (on) => 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; ' + (on ? 'background: rgba(255,255,255,.10); color: #f4f4f8' : 'background: transparent; color: #9d9daf');
+    const rich = this.state.mode === 'rich';
+    return {
+      rich, source: !rich, toRichTab: tab(rich), toSourceTab: tab(!rich),
+      toRich: () => this.setState({ mode: 'rich' }), toSource: () => this.setState({ mode: 'source' }),
+      text: '# Scratchpad\n\n## Loose thoughts\n\n### Recurring invoices\n- monthly or yearly, generated on the 1st?\n- keep a template per client, tweak before sending\n- maybe skip months when no hours logged\n\n### Reminders\nOverdue after 14 days, send a friendly email. Second one after 30 days.\nDo I want a copy myself?\n\n### Someday\n- multi-currency, only if a client asks\n- dark mode\n\n#### Before next week\n- [ ] Ask the accountant about the CSV columns\n'
+    };
+  }
+}
+</script>
+</body>
+</html>

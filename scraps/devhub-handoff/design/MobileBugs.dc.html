@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>invoicer · Bugs (phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.md{color:#c4c4d0;line-height:1.65}
+.md:focus{outline:none}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md h2{font-size:15px;font-weight:600;margin:14px 0 8px;color:#f4f4f8}
+.md h3{font-size:13.5px;font-weight:600;margin:14px 0 6px;color:#ececf3}
+.md h4{font-size:12.5px;font-weight:600;margin:12px 0 4px;color:#d6d6e0}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:20px}
+.md ul.tasks{list-style:none;padding-left:0}
+.md ul.tasks li{display:flex;align-items:center;gap:8px}
+.md ul.tasks input{margin:0;accent-color:#8088ff}
+.md a{color:#b4b9ff}
+.md code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;background:rgba(255,255,255,.06);color:#e6e6ef;padding:1px 5px;border-radius:4px}
+.md pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;background:#0c0c11;border:1px solid rgba(255,255,255,.06);color:#d6d6e0;padding:10px 12px;border-radius:6px;margin:0 0 8px;overflow-x:auto}
+.md table{border-collapse:collapse;margin:0 0 8px;font-size:12.5px}
+.md th,.md td{border:1px solid rgba(255,255,255,.10);padding:6px 10px;text-align:left}
+.md th{background:rgba(255,255,255,.04);font-weight:600;color:#e6e6ef}
+.ph:empty::before{content:attr(data-placeholder);color:#7d7d8e}
+input::placeholder{color:#7d7d8e}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(90deg)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #111118; font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #e6e6ef">
+<dc-import name="MobileHeader" active="bugs" hint-size="390px,96px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px"><span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #8b8b9c">BUGS · {{count}}</span><span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #c4c4d0">devhub/Bugs.md</span></div>
+  <button type="button" onClick="{{openAdd}}" style="display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-bottom: 12px; border-radius: 8px; border: 1px solid rgba(128,136,255,.55); background: rgba(128,136,255,.16); color: #c9ccff; font: inherit; font-weight: 500; cursor: pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add bug</button>
+  <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+    <form onSubmit="{{save}}" style="margin-bottom: 12px; background: #16161e; border: 1px solid rgba(128,136,255,.45); border-radius: 8px; overflow: hidden">
+      <div style="padding: 12px 14px 10px">
+        <label for="m-title" style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #9d9daf">Title</label>
+        <input id="m-title" value="{{draft}}" onChange="{{typeTitle}}" placeholder="What is wrong" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.10); border-radius: 8px; background: #111118; font: inherit; font-size: 15px; font-weight: 600; color: #f4f4f8">
+      </div>
+      <div style="border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06)"><dc-import name="MdToolbar" levels="h3-h4" scroll="{{ true }}" hint-size="100%,40px"></dc-import></div>
+      <div class="md ph" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Body" data-placeholder="Steps, expected and actual result" style="min-height: 110px; padding: 12px 14px"></div>
+      <div style="display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,.06)">
+        <button type="button" onClick="{{cancelAdd}}" style="flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04); color: #e6e6ef; font: inherit; font-weight: 500; cursor: pointer">Cancel</button>
+        <button type="submit" style="flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid rgba(128,136,255,.55); background: rgba(128,136,255,.16); color: #c9ccff; font: inherit; font-weight: 500; cursor: pointer">Save</button>
+      </div>
+    </form>
+  </sc-if>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+  <sc-if value="{{show1}}" hint-placeholder-val="{{ true }}">
+  <article style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 10px 4px 6px 14px">
+      <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; color: #f4f4f8; outline: none">VAT total off by one cent</h2>
+      <button type="button" onClick="{{rm1}}" aria-label="Remove VAT total off by one cent" style="width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: #9d9daf; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="VAT total off by one cent description" style="padding: 0 14px 14px; overflow-x: auto">
+            <h3>Steps</h3>
+            <ol>
+              <li>Open invoice 2025-031</li>
+              <li>Look at the total including VAT</li>
+            </ol>
+            <h4>Expected</h4>
+            <p>121.00</p>
+            <h4>Actual</h4>
+            <p>121.01</p>
+    </div>
+  </article>
+  </sc-if>
+  <sc-if value="{{show2}}" hint-placeholder-val="{{ true }}">
+  <article style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 10px 4px 6px 14px">
+      <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; color: #f4f4f8; outline: none">Date picker shows US format</h2>
+      <button type="button" onClick="{{rm2}}" aria-label="Remove Date picker shows US format" style="width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: #9d9daf; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Date picker shows US format description" style="padding: 0 14px 14px; overflow-x: auto">
+            <p>Dates show as MM/DD/YYYY; they should be <strong>DD/MM/YYYY</strong>.</p>
+            <ul class="tasks">
+              <li><input type="checkbox" aria-label="Due date field">Due date field</li>
+              <li><input type="checkbox" aria-label="Invoice list">Invoice list</li>
+            </ul>
+    </div>
+  </article>
+  </sc-if>
+  <sc-if value="{{show3}}" hint-placeholder-val="{{ true }}">
+  <article style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+    <div style="display: flex; align-items: center; gap: 6px; padding: 10px 4px 6px 14px">
+      <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; color: #f4f4f8; outline: none">Empty state missing on client list</h2>
+      <button type="button" onClick="{{rm3}}" aria-label="Remove Empty state missing on client list" style="width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: #9d9daf; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Empty state missing on client list description" style="padding: 0 14px 14px; overflow-x: auto">
+            <p>A new account shows a blank table with no hint about adding a client.</p>
+            <p><em>Found by Claude in a Playwright run on staging.</em></p>
+    </div>
+  </article>
+  </sc-if>
+    <sc-for list="{{added}}" as="a" hint-placeholder-count="0">
+      <article style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 12px 14px">
+        <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #f4f4f8">{{a.title}}</h2>
+        <p style="margin: 0; color: #c4c4d0">No description yet.</p>
+      </article>
+    </sc-for>
+  </div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { adding: false, draft: '', removed: [], added: [] }; }
+  renderVals() {
+    const n = 3;
+    const vals = {
+      count: n - this.state.removed.length + this.state.added.length,
+      adding: this.state.adding, draft: this.state.draft, added: this.state.added,
+      openAdd: () => this.setState({ adding: true }),
+      cancelAdd: () => this.setState({ adding: false, draft: '' }),
+      typeTitle: (e) => this.setState({ draft: e.target.value }),
+      save: (e) => { e.preventDefault(); const t = this.state.draft.trim(); if (!t) return; this.setState({ adding: false, draft: '', added: [...this.state.added, { title: t }] }); }
+    };
+    for (let i = 1; i <= n; i++) {
+      vals['show' + i] = !this.state.removed.includes(i);
+      vals['rm' + i] = () => this.setState({ removed: [...this.state.removed, i] });
+    }
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

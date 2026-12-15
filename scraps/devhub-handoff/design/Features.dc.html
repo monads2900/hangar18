@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>invoicer · Features</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111118}
+.md{color:#c4c4d0;line-height:1.65}
+.md:focus{outline:none}
+.md>:first-child{margin-top:0}
+.md h3{font-size:13.5px;font-weight:600;margin:14px 0 6px;color:#ececf3}
+.md h4{font-size:12.5px;font-weight:600;margin:12px 0 4px;color:#d6d6e0}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:20px}
+.md ul.tasks{list-style:none;padding-left:0}
+.md ul.tasks li{display:flex;align-items:center;gap:8px}
+.md ul.tasks input{margin:0;accent-color:#8088ff}
+.md a{color:#b4b9ff}
+.md pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;background:#0c0c11;border:1px solid rgba(255,255,255,.06);color:#d6d6e0;padding:10px 12px;border-radius:6px;margin:0 0 8px;overflow-x:auto}
+.md table{border-collapse:collapse;margin:0 0 8px;font-size:12.5px}
+.md th,.md td{border:1px solid rgba(255,255,255,.10);padding:6px 12px;text-align:left}
+.md th{background:rgba(255,255,255,.04);font-weight:600;color:#e6e6ef}
+.item .itb{display:none}
+.item:focus-within .itb{display:block}
+.item:focus-within{border-color:rgba(128,136,255,.45)!important}
+.ph:empty::before{content:attr(data-placeholder);color:#7d7d8e}
+input::placeholder{color:#7d7d8e}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; background: #111118; font-family: Inter, system-ui, sans-serif; font-size: 13px; color: #e6e6ef">
+<dc-import name="ProjectRail" active="invoicer" hint-size="56px,100%"></dc-import>
+<div style="flex: 1; min-width: 0">
+  <dc-import name="ProjectHeader" active="features" hint-size="100%,136px"></dc-import>
+
+  <main style="max-width: 880px; margin: 0 auto; padding: 24px 32px 64px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #8b8b9c">FEATURES · {{count}}</span>
+      <span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 5px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #c4c4d0">devhub/Features.md</span>
+    </div>
+    <p style="margin: 0 0 14px; font-size: 12px; line-height: 1.6; color: #9d9daf">Ask Claude to pick up a feature: it takes one from this file and removes it. Finished work is added to Changelog.md.</p>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 12px">
+      <button type="button" onClick="{{openAdd}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(128,136,255,.55); border-radius: 7px; background: rgba(128,136,255,.16); color: #c9ccff; font: inherit; font-weight: 500; cursor: pointer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add feature
+      </button>
+    </div>
+
+    <sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{save}}" style="margin-bottom: 12px; background: #16161e; border: 1px solid rgba(128,136,255,.45); border-radius: 8px; overflow: hidden">
+        <div style="padding: 12px 16px 10px">
+          <label for="new-title" style="display: block; margin-bottom: 6px; font-size: 11px; font-weight: 500; color: #9d9daf">Title</label>
+          <input id="new-title" value="{{draft}}" onChange="{{typeTitle}}" placeholder="Feature title" style="box-sizing: border-box; width: 100%; height: 34px; padding: 0 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 7px; background: #111118; font: inherit; font-size: 14px; font-weight: 600; color: #f4f4f8">
+        </div>
+        <div style="border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06)">
+          <dc-import name="MdToolbar" levels="h3-h4" hint-size="100%,40px"></dc-import>
+        </div>
+        <div class="md ph" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Body" data-placeholder="Describe the feature. H3, H4, lists, checkboxes, tables and code blocks are available." style="min-height: 96px; padding: 12px 16px"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,.06)">
+          <button type="button" onClick="{{cancelAdd}}" style="min-height: 30px; padding: 0 12px; border: 1px solid rgba(255,255,255,.10); border-radius: 7px; background: rgba(255,255,255,.04); color: #e6e6ef; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">Cancel</button>
+          <button type="submit" style="min-height: 30px; padding: 0 12px; border: 1px solid rgba(128,136,255,.55); border-radius: 7px; background: rgba(128,136,255,.16); color: #c9ccff; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer">Save to Features.md</button>
+        </div>
+      </form>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-if value="{{show1}}" hint-placeholder-val="{{ true }}">
+        <article class="item" style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 16px">
+            <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; color: #f4f4f8; outline: none">Recurring invoices</h2>
+            <button type="button" onClick="{{rm1}}" aria-label="Remove Recurring invoices" style="width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #9d9daf; cursor: pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="itb" style="border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 10px">
+            <dc-import name="MdToolbar" levels="h3-h4" hint-size="100%,40px"></dc-import>
+          </div>
+          <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Recurring invoices description" style="padding: 0 16px 14px">
+            <p>Generate an invoice every month from a template per client.</p>
+            <h3>Rules</h3>
+            <ul>
+              <li>Created on the 1st, as a draft I can tweak before sending</li>
+              <li>Skip a month when <strong>no hours</strong> were logged</li>
+            </ul>
+            <ul class="tasks">
+              <li><input type="checkbox" aria-label="Decide whether yearly invoices are needed too">Decide whether yearly invoices are needed too</li>
+            </ul>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{show2}}" hint-placeholder-val="{{ true }}">
+        <article class="item" style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 16px">
+            <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; color: #f4f4f8; outline: none">Reminder emails for overdue invoices</h2>
+            <button type="button" onClick="{{rm2}}" aria-label="Remove Reminder emails for overdue invoices" style="width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #9d9daf; cursor: pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="itb" style="border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 10px">
+            <dc-import name="MdToolbar" levels="h3-h4" hint-size="100%,40px"></dc-import>
+          </div>
+          <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Reminder emails for overdue invoices description" style="padding: 0 16px 14px">
+            <p>Send a friendly email when an invoice is overdue.</p>
+            <table>
+              <thead><tr><th>When</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>14 days overdue</td><td>Friendly reminder</td></tr>
+                <tr><td>30 days overdue</td><td>Second reminder</td></tr>
+              </tbody>
+            </table>
+            <h4>Open question</h4>
+            <p><em>Do I want a copy of every reminder myself?</em></p>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{show3}}" hint-placeholder-val="{{ true }}">
+        <article class="item" style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 16px">
+            <h2 contenteditable="true" style="flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; color: #f4f4f8; outline: none">Cache PDF fonts</h2>
+            <button type="button" onClick="{{rm3}}" aria-label="Remove Cache PDF fonts" style="width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #9d9daf; cursor: pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="itb" style="border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 10px">
+            <dc-import name="MdToolbar" levels="h3-h4" hint-size="100%,40px"></dc-import>
+          </div>
+          <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Cache PDF fonts description" style="padding: 0 16px 14px">
+            <p>PDF rendering loads all fonts on every call. Load them once at startup instead. See the <a href="https://example.com">PDF render analysis</a>.</p>
+            <pre>FONTS = load_fonts()  # once, at startup
+render_pdf(invoice, fonts=FONTS)</pre>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{rich}}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{added}}" as="a" hint-placeholder-count="0">
+        <article class="item" style="background: #16161e; border: 1px solid rgba(255,255,255,.08); border-radius: 8px">
+          <h2 style="margin: 0; padding: 12px 16px 8px; font-size: 14px; font-weight: 600; color: #f4f4f8">{{a.title}}</h2>
+          <div class="md" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description" style="padding: 0 16px 14px"><p>{{a.body}}</p></div>
+        </article>
+      </sc-for>
+      </sc-if>
+    </div>
+
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { adding: false, draft: '', removed: [], added: [] }; }
+  renderVals() {
+    const items = [{"title": "Recurring invoices"}, {"title": "Reminder emails for overdue invoices"}, {"title": "Cache PDF fonts"}];
+    const rich = true;
+    const kept = items.filter((it, i) => !this.state.removed.includes(i + 1));
+    const vals = {
+      rich,
+      count: kept.length + this.state.added.length,
+      adding: this.state.adding, draft: this.state.draft, added: this.state.added,
+      openAdd: () => this.setState({ adding: true }),
+      cancelAdd: () => this.setState({ adding: false, draft: '' }),
+      typeTitle: (e) => this.setState({ draft: e.target.value }),
+      save: (e) => { e.preventDefault(); const t = this.state.draft.trim(); if (!t) return; this.setState({ adding: false, draft: '', added: [...this.state.added, { title: t, body: 'No description yet.' }] }); }
+    };
+    items.forEach((it, i) => {
+      vals['show' + (i + 1)] = rich && !this.state.removed.includes(i + 1);
+      vals['rm' + (i + 1)] = () => this.setState({ removed: [...this.state.removed, i + 1] });
+    });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>
