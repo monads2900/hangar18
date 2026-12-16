@@ -7,6 +7,7 @@ Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as
 - Puts the hangar18 command on the PATH and links the skill into the Claude skills folder
 - Runs Hangar 18 as a launchd service on macOS and a systemd user service on Linux
 - Steps to update and uninstall
+- Installed on this Mac; the dev server moved to port 4181 so it runs next to the service on 4180
 
 
 

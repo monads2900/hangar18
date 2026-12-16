@@ -82,6 +82,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Service: launchd LaunchAgent on macOS, systemd user unit (with linger) on Linux
 - [x] Update and uninstall steps in the same file
 - [x] Installed on macOS by following INSTALL.md
+- [x] Dev server on port 4181, so `npm run dev` runs next to the service on 4180
 - [ ] Install on the VM (Linux)
 
 ## Phase 4: File layer (server)
