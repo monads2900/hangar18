@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16: Added the Chat tab, read only
+- Phase 10 of the roadmap: the Chat tab lists the project's Claude Code sessions, last active first
+- Opening a chat shows the conversation: your messages as bubbles, Claude's text as markdown, and each tool call as one line that opens to show the diff, command output or result
+- Long tool output is cut at 200 lines, so a big file read doesn't slow the page down
+- Each chat shows its claude --resume command with a copy button, to continue it in a terminal
+- Chats update live, also when they run over SSH
+- Uses the Claude Agent SDK to read Claude Code's own session files; hangar18 stores nothing
+
+
+
 ## 2026-12-16: Added the Media tab and the app icon
 - The Media tab shows the images in .hangar18/media as a grid or a list, with their title and how long ago they were added
 - Only the rows on screen are drawn, so a long list of images stays fast

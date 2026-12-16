@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { sessionsDir } from '../../core/chats.js';
 import { register } from '../../core/registry.js';
 import { watchProjects } from '../watcher.js';
 
@@ -10,6 +11,7 @@ import { watchProjects } from '../watcher.js';
 const root = mkdtempSync(join(tmpdir(), 'hangar18-'));
 process.env.HOME = root;
 mkdirSync(join(root, 'app', '.hangar18'), { recursive: true });
+mkdirSync(sessionsDir(join(root, 'app')), { recursive: true });
 await register({ name: 'app', path: join(root, 'app') });
 const changes = await watchProjects();
 // macOS can still report the registry write above: let it pass before the tests listen.
@@ -35,6 +37,12 @@ it('reports a change in the media folder, also when the folder is new', async ()
   const change = once(changes, 'change');
   writeFileSync(join(root, 'app', '.hangar18', 'media', 'shot.png'), '');
   expect(await change).toEqual([{ type: 'file', project: 'app', file: 'media' }]);
+});
+
+it('reports a change to a chat', async () => {
+  const change = once(changes, 'change');
+  writeFileSync(join(sessionsDir(join(root, 'app')), 'chat.jsonl'), '{}');
+  expect(await change).toEqual([{ type: 'file', project: 'app', file: 'chats' }]);
 });
 
 it('reports a registry change and watches newly registered projects', async () => {

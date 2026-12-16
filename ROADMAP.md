@@ -142,11 +142,31 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Removing a feature or bug deletes its images, unless another item or note still shows them; the skill does the
   same when Claude finishes the work
 
+## Phase 10: Chat, read only
+
+- [x] Chat tab: the project's Claude Code sessions (Agent SDK `listSessions`), last active first
+- [x] A chat's history (`getSessionMessages`): the user's messages, Claude's text as markdown, tool calls as
+  one-line rows ("Edit src/a.ts +2 −1") that open to show the diff, command output or result
+- [x] `claude --resume <id>` with a copy button (on HTTPS or localhost)
+- [x] The watcher also watches the project's session folder, so a chat run over SSH shows up live
+
+## Phase 11: Run chats
+
+- [ ] New chat and continue a chat from hangar18 (`query()` with `cwd`, `resume`), prompt in the editor with H2
+- [ ] One place drives a session at a time: in-memory running flag, Stop button
+- [ ] The run keeps going on the server when the browser closes
+- [ ] Check how the SDK signs in (Claude Code login or API key) before the first run
+
+## Phase 12: Permission prompts and titles
+
+- [ ] `canUseTool` prompts held in memory: Allow once / Allow for this chat / Deny
+- [ ] "Waiting for approval" in the chat list
+- [ ] Rename a chat (`renameSession`)
+
 ---
 
 ## Later
 
-- Chat over the Claude Agent SDK (sessions, resume, permission prompts, tool call rows)
 - Videos in the Media tab (Playwright recordings)
 - Phone layouts + installable to the home screen
 - MCP server so Claude can call Hangar 18 directly (shown in the Sketch)

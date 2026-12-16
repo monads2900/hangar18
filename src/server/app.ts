@@ -2,12 +2,14 @@ import { join } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
+import { listChats, readChat } from '../core/chats.js';
 import { splitItems } from '../core/markdown.js';
 import {
   changeItems,
   deleteMedia,
   listMedia,
   listProjects,
+  projectPath,
   readMedia,
   readServedFile,
   removeItem,
@@ -88,6 +90,16 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
     return media
       ? c.body(media.data, 200, { 'Content-Type': media.type })
       : c.json({ error: `${file} is missing` }, 404);
+  });
+
+  // Chats are Claude Code's own session files for the project's folder.
+  app.get('/api/projects/:name/chats', async (c) =>
+    c.json(await listChats((await projectPath(c.req.param('name'))) as string)),
+  );
+
+  app.get('/api/projects/:name/chats/:id', async (c) => {
+    const { name, id } = c.req.param();
+    return c.json(await readChat((await projectPath(name)) as string, id));
   });
 
   // Server-sent events: one message per file change, until the browser disconnects.

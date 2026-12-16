@@ -1,6 +1,6 @@
 import type { ProjectSummary } from '../shared/api.js';
 
-const TABS = ['Overview', 'Features', 'Bugs', 'Changelog', 'Scratchpad', 'Media'];
+const TABS = ['Overview', 'Chat', 'Features', 'Bugs', 'Changelog', 'Scratchpad', 'Media'];
 
 type Props = { project: ProjectSummary; tab: string };
 

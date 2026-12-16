@@ -4,15 +4,16 @@ import { useLive } from './live.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { ProjectRail } from './ProjectRail.js';
 import { Changelog } from './tabs/Changelog.js';
+import { Chat } from './tabs/Chat.js';
 import { Items } from './tabs/Items.js';
 import { Media } from './tabs/Media.js';
 import { Overview } from './tabs/Overview.js';
 import { Scratchpad } from './tabs/Scratchpad.js';
 
-/** Routes are hashes: `#/<project>/<tab>`. The home page is `#/` (or no hash). */
+/** Routes are hashes: `#/<project>/<tab>`, and `#/<project>/chat/<id>` for a chat. The home page is `#/` (or no hash). */
 const readRoute = () => {
-  const [name = '', tab = ''] = location.hash.slice(2).split('/').map(decodeURIComponent);
-  return { name, tab };
+  const [name = '', tab = '', id = ''] = location.hash.slice(2).split('/').map(decodeURIComponent);
+  return { name, tab, id };
 };
 
 const useRoute = () => {
@@ -26,9 +27,10 @@ const useRoute = () => {
 };
 
 /** Tabs that use the full width; the others are narrower, for reading. */
-const WIDE_TABS = ['', 'overview', 'media'];
+const WIDE_TABS = ['', 'overview', 'chat', 'media'];
 
-const Tab = ({ project, tab }: { project: string; tab: string }) => {
+const Tab = ({ project, tab, id }: { project: string; tab: string; id: string }) => {
+  if (tab === 'chat') return <Chat project={project} id={id} />;
   if (tab === 'features')
     return (
       <Items
@@ -55,7 +57,7 @@ const Tab = ({ project, tab }: { project: string; tab: string }) => {
 
 const App = () => {
   const projects = useLive<ProjectSummary[]>('/api/projects');
-  const { name, tab } = useRoute();
+  const { name, tab, id } = useRoute();
   if (!projects) return null;
 
   // Home shows the last edited project with the menu open.
@@ -66,10 +68,11 @@ const App = () => {
     <div className="layout">
       {/* Going home opens the menu again. */}
       <ProjectRail key={name ? 'project' : 'home'} projects={projects} active={project.name} pinned={!name} />
-      <div className="page">
+      {/* The Chat tab fills the window, so the chat list and the chat scroll on their own. */}
+      <div className={tab === 'chat' ? 'page fill' : 'page'}>
         <ProjectHeader project={project} tab={tab || 'overview'} />
         <main className={WIDE_TABS.includes(tab) ? 'content' : 'content narrow'}>
-          <Tab key={project.name} project={project.name} tab={tab} />
+          <Tab key={project.name} project={project.name} tab={tab} id={id} />
         </main>
       </div>
     </div>

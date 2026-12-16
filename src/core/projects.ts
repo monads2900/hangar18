@@ -170,6 +170,7 @@ export {
   deleteMedia,
   listMedia,
   listProjects,
+  projectPath,
   readMedia,
   readServedFile,
   removeItem,

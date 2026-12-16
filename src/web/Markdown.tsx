@@ -3,16 +3,24 @@ import MarkdownIt from 'markdown-it';
 /** Only the allowed markdown: headings, bold, italic, links, images, lists, code blocks and tables. No HTML. */
 const md = new MarkdownIt('zero').enable(['heading', 'emphasis', 'link', 'image', 'list', 'fence', 'table']);
 
+/**
+ * Claude's chat text is not a project file, so it gets all of markdown (inline code, quotes, rules) except images.
+ * HTML stays escaped.
+ */
+const chatMd = new MarkdownIt().disable(['image']);
+
 /** Checkboxes are list items starting with `[ ]` or `[x]`. */
 const CHECKBOX = /<li>(\s*<p>)?\[([ x])\] /g;
 
-const renderMarkdown = (source: string) =>
-  md
-    .render(source)
-    .replace(
-      CHECKBOX,
-      (_match, p = '', mark) => `<li>${p}<input type="checkbox" disabled${mark === 'x' ? ' checked' : ''}> `,
-    );
+const checkboxes = (html: string) =>
+  html.replace(
+    CHECKBOX,
+    (_match, p = '', mark) => `<li>${p}<input type="checkbox" disabled${mark === 'x' ? ' checked' : ''}> `,
+  );
+
+const renderMarkdown = (source: string) => checkboxes(md.render(source));
+
+const renderChat = (source: string) => checkboxes(chatMd.render(source));
 
 const mediaUrl = (project: string) => `/api/projects/${encodeURIComponent(project)}/media`;
 
@@ -35,4 +43,9 @@ const Markdown = ({ source, project }: { source: string; project: string }) => (
   <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(toUrls(source, project)) }} />
 );
 
-export { Markdown, mediaUrl, renderMarkdown, splitDate, toPaths, toUrls };
+const ChatText = ({ source }: { source: string }) => (
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: markdown-it escapes HTML in the source and drops unsafe links.
+  <div className="md" dangerouslySetInnerHTML={{ __html: renderChat(source) }} />
+);
+
+export { ChatText, Markdown, mediaUrl, renderChat, renderMarkdown, splitDate, toPaths, toUrls };

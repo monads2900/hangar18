@@ -36,13 +36,13 @@ Hangar 18 is the absolute minimal interface over those files:
 
 ## Stack and layout
 
-Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vitest, Biome.
+Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vitest, Biome, Claude Agent SDK (chats).
 
 | Path | What |
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `removeItem`, `saveMedia`, `listMedia`, `readMedia`, `deleteMedia`), `markdown.ts` (`splitItems`, `joinItems`) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `removeItem`, `saveMedia`, `listMedia`, `readMedia`, `deleteMedia`), `markdown.ts` (`splitItems`, `joinItems`), `chats.ts` (`listChats`, `readChat`: Claude Code sessions through the Agent SDK) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
 | `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `Editor.tsx` (TipTap with the toolbar), `virtual.ts` (draws only the rows on screen), `tabs/` (one component per tab), `public/` (icons and the web app manifest), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |

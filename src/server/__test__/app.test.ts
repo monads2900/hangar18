@@ -1,14 +1,16 @@
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { sessionsDir } from '../../core/chats.js';
 import { register } from '../../core/registry.js';
 import { createApp } from '../app.js';
 import type { Changes } from '../watcher.js';
 
 // The registry lives in ~/.hangar18: point HOME at a temp folder so tests never touch the real one.
-const root = mkdtempSync(join(tmpdir(), 'hangar18-'));
+// The real path: the Agent SDK resolves symlinks (macOS's temp folder is one) when it looks for sessions.
+const root = realpathSync(mkdtempSync(join(tmpdir(), 'hangar18-')));
 process.env.HOME = root;
 mkdirSync(join(root, 'web'));
 writeFileSync(join(root, 'web', 'index.html'), '<!doctype html><title>Hangar 18</title>');
@@ -121,6 +123,33 @@ it('serves only images from the media folder', async () => {
   writeFileSync(join(root, 'app', '.hangar18', 'project.json'), '{}');
   expect((await app.request('/api/projects/app/media/..%2Fproject.json')).status).toBe(404);
   expect((await app.request('/api/projects/app/media/..%2F..%2Fsecret.png')).status).toBe(404);
+});
+
+it('lists the chats in the project folder and shows one', async () => {
+  const id = '5b3f2c1a-0000-4000-8000-000000000000';
+  const entry = (uuid: string, parentUuid: string | null, message: object) =>
+    JSON.stringify({
+      type: (message as { role: string }).role,
+      uuid,
+      parentUuid,
+      sessionId: id,
+      cwd: join(root, 'app'),
+      timestamp: '2026-12-16T12:00:00.000Z',
+      message,
+    });
+  mkdirSync(sessionsDir(join(root, 'app')), { recursive: true });
+  writeFileSync(
+    join(sessionsDir(join(root, 'app')), `${id}.jsonl`),
+    [
+      entry('u1', null, { role: 'user', content: 'Pick up search' }),
+      entry('a1', 'u1', { role: 'assistant', content: [{ type: 'text', text: 'On it.' }] }),
+    ].join('\n'),
+  );
+  expect(await (await app.request('/api/projects/app/chats')).json()).toMatchObject([{ id, title: 'Pick up search' }]);
+  expect(await (await app.request(`/api/projects/app/chats/${id}`)).json()).toEqual([
+    { type: 'user', text: 'Pick up search' },
+    { type: 'assistant', text: 'On it.' },
+  ]);
 });
 
 it('pushes changes as server-sent events', async () => {

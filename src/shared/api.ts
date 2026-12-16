@@ -26,5 +26,16 @@ const MEDIA_TYPES: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-export type { HealthResponse, Item, MediaFile, Missing, ProjectSummary };
+/** A Claude Code session in a project's folder. */
+type ChatSummary = { id: string; title: string; lastModified: number };
+
+/**
+ * One row of a chat: what the user wrote, Claude's text, or a tool call as one line (`verb`, `target`, `note`:
+ * "Edit app/models/invoice.py +42 −3") with `details` to show when opened; `diff` details start lines with + or −.
+ */
+type ChatRow =
+  | { type: 'user' | 'assistant'; text: string }
+  | { type: 'tool'; verb: string; target: string; note: string; details: string; diff: boolean; error: boolean };
+
+export type { ChatRow, ChatSummary, HealthResponse, Item, MediaFile, Missing, ProjectSummary };
 export { MEDIA_TYPES };
