@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import { createApp, defaultWebRoot } from './app.js';
 
-// Phase 1 moves these into ~/.hangar18/config.json.
 const port = Number(process.env.HANGAR18_PORT ?? 4180);
 const hostname = process.env.HANGAR18_HOST ?? '127.0.0.1';
 

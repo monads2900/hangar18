@@ -4,9 +4,16 @@ A stateless, self-hosted dashboard for projects and their Claude Code chats. No 
 its own: each project's features, bugs, changelog and notes are plain markdown files in that project's repo,
 and chats are Claude Code's own session files on disk.
 
+Hangar 18 is the absolute minimal interface over those files:
+- it reads and writes a fixed set of markdown files per project, with restrictions on their formatting;
+- the chat feature is only an API layer so the user can run Claude Code sessions from Hangar 18;
+- the registry (`~/.hangar18/registry.json`) is an array of `{ name, path }` objects, both strings: enough to
+  list the project titles and find each project's folder.
+
 - `ROADMAP.md`: decisions, phases and status. Read it before starting work; check items off when they are done.
 - `scraps/devhub-handoff/HANDOFF.md`: the original design notes (then called "devhub"); `ROADMAP.md` wins where they differ.
 - `scraps/devhub-handoff/design/*.dc.html`: screen designs. Use them as a visual reference, not as code to ship.
+  `scraps/` is local only (git-ignored).
 
 ## Rules
 
@@ -14,7 +21,12 @@ and chats are Claude Code's own session files on disk.
   as long as they are dropped when the file changes.
 - **Minimal footprint on a project.** In a registered project Hangar 18 only touches `FEATURES.md`, `BUGS.md`,
   `CHANGELOG.md`, `SCRATCHPAD.md` (top level), `README.md`/`CLAUDE.md` (when the user edits them) and `.hangar18/`.
-- **Hangar 18's own data** lives in `~/.hangar18/` (config, registry, logs), never in this repo.
+- **Hangar 18's own data** lives in `~/.hangar18/` (the registry), never in this repo.
+- **Trusted callers, no defensive code.** Everything that calls Hangar 18 is Claude Code (through the skill and
+  CLI) or the user. Don't validate payloads whose shape is documented, and don't guard against unlikely input:
+  if Claude passes something wrong, it sees the error and fixes it. This is not a public service.
+- **The project files are assumed to exist.** The skill makes sure they do. When one is missing, show a plain
+  message in the UI instead of handling it in code paths.
 - **Same data from every side:** a change made in the browser, over SSH or by Claude must show up everywhere.
 - Allowed markdown in project files: H1–H4, bold, italic, links, bulleted/numbered lists, checkboxes,
   fenced code blocks and tables. No inline code, images or HTML. Item files use H2 for item titles, separated by
@@ -26,10 +38,15 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, websocket later), React + Vite, Vitest
 
 | Path | What |
 |---|---|
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`) |
+| `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`) and entry point (`main.ts`) |
 | `src/web/` | React app; Vite root. `styles/theme.css` holds the colour and font tokens |
 | `src/shared/` | Types shared by server and web (API shapes) |
-| `dist/` | Build output: `dist/server`, `dist/shared`, `dist/web` (served by the server in production) |
+| `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |
+
+Tests live in a `__test__/` folder next to the code they test (`src/core/__test__/registry.test.ts` tests
+`src/core/registry.ts`); they are left out of the build.
 
 Server imports use NodeNext resolution: relative imports need a `.js` extension (`./app.js`).
 
@@ -40,14 +57,28 @@ Server imports use NodeNext resolution: relative imports need a `.js` extension 
 | `npm run dev` | Server on :4180 (tsx watch) + Vite on :5173 with `/api` proxied; open http://localhost:5173 |
 | `npm run build` | Builds web and server into `dist/` |
 | `npm start` | Runs the built server; serves the web app and API on one port |
+| `npm run cli -- <command> '<json>'` | Runs the CLI from source |
 | `npm run check` | Lint + typecheck + tests; run before calling work done |
 | `npm run format` | Biome format + safe fixes |
 
-Env for now (moves to `~/.hangar18/config.json` in Phase 1): `HANGAR18_PORT` (default 4180),
-`HANGAR18_HOST` (default 127.0.0.1).
+Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The registry lives in
+`~/.hangar18`; tests point `HOME` at a temp folder so they never touch the real one.
+
+## Code style
+
+- **Arrow functions:** `const doThing = () => ...`, not `function doThing()`. Components too: `const App = () => ...`.
+- **Top-down order:** define a function before the code that uses it, so a file reads from top to bottom.
+  Helpers first, then the functions built on them.
+- **Exports at the bottom** in one statement: `export { register, unregister };` (`export type { ... }` for
+  types). No `export` in front of declarations. Biome enforces this (`useExportsLast`).
+- **No unneeded options or defaults:** if something is always required, require it. No optional parameters,
+  default values, flags or parameters "for later" that no caller uses.
+- **Least code that does the job:** no speculative helpers, layers or commands. Add them when a feature needs them.
 
 ## Working style
 
 - Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
+- When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`
+  (`## YYYY-MM-DD: title`, three blank lines between entries, no inline code).
 - Keep dependencies few; ask before adding a large one.
 - Commit only when asked.

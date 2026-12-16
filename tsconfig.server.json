@@ -8,6 +8,6 @@
     "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src/server", "src/shared"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["src/server", "src/cli", "src/core", "src/shared"],
+  "exclude": ["src/**/__test__/**"]
 }

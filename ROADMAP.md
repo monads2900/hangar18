@@ -4,6 +4,7 @@ Hangar 18 is a stateless, self-hosted dashboard for the dev VM: no database, no 
 Each project's features, bugs, changelog and notes are plain markdown files in the project's repo;
 chats are Claude Code's own sessions on disk. Source of decisions: `scraps/devhub-handoff/HANDOFF.md`
 (the design was called "devhub"; it is now Hangar 18). Screens: `scraps/devhub-handoff/design/`.
+`scraps/` is local only and not in git.
 Where this roadmap and the handoff disagree, this roadmap wins.
 
 We build feature by feature. Each feature is done when it works end to end, has tests where there is
@@ -24,18 +25,17 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - **Code and data are separate.**
   - Code: the cloned Hangar 18 repo, wherever the user put it. Updating is `git pull` + build + restart,
     wrapped in `hangar18 update`. Nothing is copied, so nothing gets out of sync.
-  - Data: `~/.hangar18/` in the user's home folder:
-    - `config.json`: port, path to the Hangar 18 repo
-    - `registry.json`: name and path of every registered project (the only list of projects; no folder scanning)
-    - `logs/`
-- **`hangar18` CLI** (in this repo, put on the PATH at install) does everything that touches `~/.hangar18/`,
-  so validation and de-duplication live in one place. Skills and humans both use it.
+  - Data: `~/.hangar18/registry.json` in the user's home folder: name and path of every registered project
+    (the only list of projects; no folder scanning).
+- **`hangar18` CLI** (in this repo, put on the PATH at install) has two commands, `register` and `unregister`,
+  each taking one JSON payload. The skill uses it, so the registry format lives in one place.
   It is put on the PATH as a small shim script in `~/.hangar18/bin/hangar18` that runs the CLI from the repo,
   so it keeps working when the active Node version changes.
 - **Install through Claude.** `INSTALL.md` is written for Claude Code to follow: it installs dependencies,
-  finds a free port and suggests it, writes the config, puts the CLI on the PATH, installs the skill, and sets up the service.
+  finds a free port and suggests it, puts the CLI on the PATH, installs the skill, and sets up the service.
 - **`hangar18` skill** in `~/.claude/skills/` teaches Claude in any project how to register and unregister it.
-- **Network:** the server serves the frontend and API on one port. `config.json` has a `host` setting: `127.0.0.1`
+- **Network:** the server serves the frontend and API on one port, set with `HANGAR18_PORT` (default 4180) in the
+  service definition. `HANGAR18_HOST` is `127.0.0.1`
   (only this machine) or `0.0.0.0` (any device that can reach the machine, like a published Docker port).
   The installer asks "Should Hangar 18 be reachable from other devices on your network?" and warns that there is
   no login, so anyone who can reach that IP and port can read and edit the project files.
@@ -54,30 +54,29 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Lint + format (Biome), test runner (Vitest), typecheck for server and web
 - [x] Commands: `npm run dev`, `npm run build`, `npm start`, `npm run check`
 
-## Phase 1: CLI and data folder
+## Phase 1: Registry
 
-- [ ] `~/.hangar18/` layout, created on first use; `config.json` and `registry.json` schemas with validation
-- [ ] `hangar18 register [path]`: checks the project, adds `{ name, path }` to the registry, without duplicates
-- [ ] `hangar18 unregister [path|name]`: removes it from the registry (the project's files stay untouched)
-- [ ] `hangar18 list`: registered projects, flags missing folders
-- [ ] `hangar18 check [path]`: reports missing md files or `.hangar18/project.json` (what the skill fixes)
-- [ ] `hangar18 port`: suggests a free port
-- [ ] Tests for all of the above against a temp home folder
+- [x] `~/.hangar18/registry.json`: a plain array of `{ "name", "path" }`, used to list project titles and to find
+      a project's folder
+- [x] `register(project)`: adds the project, replacing an entry with the same path (no validation: the caller is Claude)
+- [x] `unregister(project)`: removes the entry with the same path
+- [x] CLI: `hangar18 register '<json>'` and `hangar18 unregister '<json>'`
+- [x] Tests
 
 ## Phase 2: The hangar18 skill
 
 - [ ] `skill/hangar18/SKILL.md`, which tells Claude how to:
   - [ ] create missing `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` with the right H1
   - [ ] create `.hangar18/project.json`: repo link (read from the git remote, confirm with the user) and staging port
-  - [ ] run `hangar18 register` / `hangar18 unregister`
+  - [ ] run `hangar18 register` / `hangar18 unregister` with the project's name and absolute path
   - [ ] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title`)
   - [ ] follow the working rules: remove a feature/bug when picking it up, add a CHANGELOG entry when done
 - [ ] Hangar 18 registers itself as its first project (dogfood)
 
 ## Phase 3: Install and service
 
-- [ ] `INSTALL.md` for Claude to follow: check Node version, `npm ci`, build, suggest a free port and confirm it with the user, ask whether it should be reachable from other devices (`host`),
-      write `~/.hangar18/config.json`, write the shim to `~/.hangar18/bin/` and add that folder to the PATH, copy the skill to `~/.claude/skills/`, install the service
+- [ ] `INSTALL.md` for Claude to follow: check Node version, `npm ci`, build, suggest a free port and confirm it with the user, ask whether it should be reachable from other devices (host),
+      write the port and host into the service definition, write the shim to `~/.hangar18/bin/` and add that folder to the PATH, copy the skill to `~/.claude/skills/`, install the service
 - [ ] `hangar18 service install | uninstall | status | restart`, per OS:
   - [ ] Linux: systemd user unit (with `loginctl enable-linger` so it runs without a login session)
   - [ ] macOS: launchd LaunchAgent plist
@@ -87,11 +86,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 4: File layer (server)
 
-- [ ] Read the registry; per project read `.hangar18/project.json`; sort projects last edited first
+- [ ] Read the registry; per project read `.hangar18/project.json` (repo link, staging port); sort projects last edited first
 - [ ] `splitItems` / `joinItems` with tests for the format rules (H1 title, H2 items, three blank lines, fences)
 - [ ] Changelog title parsing (`YYYY-MM-DD: title`), newest first
 - [ ] Read on open, cache until the file changes (no parsing at startup)
-- [ ] Clear errors for a registered project whose folder or files are missing
+- [ ] A plain message when a project's folder or one of its md files is missing
 
 ## Phase 5: API + live updates
 

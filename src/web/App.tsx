@@ -3,7 +3,7 @@ import type { HealthResponse } from '../shared/api.js';
 
 type State = { kind: 'loading' } | { kind: 'ok'; health: HealthResponse } | { kind: 'error'; message: string };
 
-export function App() {
+const App = () => {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
@@ -27,4 +27,6 @@ export function App() {
       </p>
     </main>
   );
-}
+};
+
+export { App };

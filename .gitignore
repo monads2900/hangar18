@@ -8,5 +8,7 @@ dist/
 
 # Local, not part of the project
 .git-sha1-backup/
+scraps/
+
+# SonarQube scanner working folder
 .scannerwork/
-scraps/*.zip

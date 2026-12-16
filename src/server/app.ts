@@ -4,13 +4,13 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import type { HealthResponse } from '../shared/api.js';
 
-export type AppOptions = {
+type AppOptions = {
   version: string;
   /** Folder with the built web app. Omit in development, where Vite serves it. */
   webRoot?: string;
 };
 
-export function createApp({ version, webRoot }: AppOptions): Hono {
+const createApp = ({ version, webRoot }: AppOptions): Hono => {
   const app = new Hono();
 
   app.get('/api/health', (c) => c.json<HealthResponse>({ status: 'ok', name: 'hangar18', version }));
@@ -24,8 +24,8 @@ export function createApp({ version, webRoot }: AppOptions): Hono {
   }
 
   return app;
-}
+};
 
-export function defaultWebRoot(serverDir: string): string {
-  return join(serverDir, '..', 'web');
-}
+const defaultWebRoot = (serverDir: string): string => join(serverDir, '..', 'web');
+
+export { createApp, defaultWebRoot };
