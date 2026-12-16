@@ -3,8 +3,8 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { splitItems } from '../core/markdown.js';
-import { listProjects, readServedFile } from '../core/projects.js';
-import type { HealthResponse } from '../shared/api.js';
+import { changeItems, listProjects, readMedia, readServedFile, saveMedia, writeServedFile } from '../core/projects.js';
+import type { HealthResponse, Item } from '../shared/api.js';
 import type { Change, Changes } from './watcher.js';
 
 /** The built web app sits next to the built server: dist/web. */
@@ -26,6 +26,49 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
     const { name, file } = c.req.param();
     const content = await readServedFile(name, file);
     return content === undefined ? c.json({ error: `${file} is missing` }, 404) : c.json(splitItems(content));
+  });
+
+  app.put('/api/projects/:name/files/:file', async (c) => {
+    const { name, file } = c.req.param();
+    const { content } = await c.req.json<{ content: string }>();
+    await writeServedFile(name, file, content);
+    return c.body(null, 204);
+  });
+
+  // Items are found by their current title; new items go at the bottom.
+  app.post('/api/projects/:name/items/:file', async (c) => {
+    const { name, file } = c.req.param();
+    const item = await c.req.json<Item>();
+    await changeItems(name, file, (items) => [...items, item]);
+    return c.body(null, 204);
+  });
+
+  app.put('/api/projects/:name/items/:file', async (c) => {
+    const { name, file } = c.req.param();
+    const { title, item } = await c.req.json<{ title: string; item: Item }>();
+    await changeItems(name, file, (items) => items.map((i) => (i.title === title ? item : i)));
+    return c.body(null, 204);
+  });
+
+  app.delete('/api/projects/:name/items/:file', async (c) => {
+    const { name, file } = c.req.param();
+    const { title } = await c.req.json<{ title: string }>();
+    await changeItems(name, file, (items) => items.filter((i) => i.title !== title));
+    return c.body(null, 204);
+  });
+
+  app.post('/api/projects/:name/media', async (c) => {
+    const type = c.req.header('Content-Type') as string;
+    const file = await saveMedia(c.req.param('name'), type, new Uint8Array(await c.req.arrayBuffer()));
+    return c.json({ file });
+  });
+
+  app.get('/api/projects/:name/media/:file', async (c) => {
+    const { name, file } = c.req.param();
+    const media = await readMedia(name, file);
+    return media
+      ? c.body(media.data, 200, { 'Content-Type': media.type })
+      : c.json({ error: `${file} is missing` }, 404);
   });
 
   // Server-sent events: one message per file change, until the browser disconnects.

@@ -15,9 +15,9 @@ const changes = await watchProjects();
 // macOS can still report the registry write above: let it pass before the tests listen.
 await new Promise((resolve) => setTimeout(resolve, 200));
 
-it('reports a change to a served file', async () => {
+it('reports a change to a served file in .hangar18', async () => {
   const change = once(changes, 'change');
-  writeFileSync(join(root, 'app', 'FEATURES.md'), '# Features\n');
+  writeFileSync(join(root, 'app', '.hangar18', 'FEATURES.md'), '# Features\n');
   expect(await change).toEqual([{ type: 'file', project: 'app', file: 'FEATURES.md' }]);
 });
 
@@ -34,6 +34,6 @@ it('reports a registry change and watches newly registered projects', async () =
   expect(await registryChange).toEqual([{ type: 'registry' }]);
   await new Promise((resolve) => setTimeout(resolve, 100));
   const change = once(changes, 'change');
-  writeFileSync(join(root, 'other', 'BUGS.md'), '# Bugs\n');
-  expect(await change).toEqual([{ type: 'file', project: 'other', file: 'BUGS.md' }]);
+  writeFileSync(join(root, 'other', 'CHANGELOG.md'), '# Changelog\n');
+  expect(await change).toEqual([{ type: 'file', project: 'other', file: 'CHANGELOG.md' }]);
 });

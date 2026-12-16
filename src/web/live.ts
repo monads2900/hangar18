@@ -24,4 +24,8 @@ const useLive = <T>(url: string) => {
   return data;
 };
 
-export { useLive };
+/** Sends JSON to the API. `keepalive` lets a save finish while the page closes. */
+const send = (method: string, url: string, body: object) =>
+  fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
+
+export { send, useLive };

@@ -18,6 +18,12 @@ const watchDir = (dir: string, onFile: (file: string) => void) => {
   }
 };
 
+/** The name the API knows a changed file by, for a path in the project; undefined for files it doesn't serve. */
+const fileNamed = (relative: string) =>
+  relative === '.hangar18/project.json'
+    ? relative
+    : Object.keys(SERVED_FILES).find((name) => SERVED_FILES[name] === relative);
+
 /** Emits a change whenever the registry or a registered project's served files or settings change. */
 const watchProjects = async () => {
   const changes: Changes = new EventEmitter();
@@ -26,15 +32,16 @@ const watchProjects = async () => {
   const watchAll = async () => {
     const projects = await readRegistry();
     for (const watcher of watchers) watcher.close();
-    watchers = projects.flatMap(({ name, path }) => [
-      ...watchDir(path, (file) => {
-        if (SERVED_FILES.includes(file)) changes.emit('change', { type: 'file', project: name, file });
-      }),
-      ...watchDir(join(path, '.hangar18'), (file) => {
-        if (file === 'project.json')
-          changes.emit('change', { type: 'file', project: name, file: '.hangar18/project.json' });
-      }),
-    ]);
+    watchers = projects.flatMap(({ name, path }) => {
+      const onChange = (relative: string) => {
+        const file = fileNamed(relative);
+        if (file) changes.emit('change', { type: 'file', project: name, file });
+      };
+      return [
+        ...watchDir(path, onChange),
+        ...watchDir(join(path, '.hangar18'), (file) => onChange(`.hangar18/${file}`)),
+      ];
+    });
   };
 
   watchDir(hangarHome(), (file) => {

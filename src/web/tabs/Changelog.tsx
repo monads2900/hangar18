@@ -23,7 +23,7 @@ const Changelog = ({ project }: { project: string }) => {
             <li key={item.title}>
               <div className="date mono">{date}</div>
               <h2>{title}</h2>
-              <Markdown source={item.body} />
+              <Markdown source={item.body} project={project} />
             </li>
           );
         })}

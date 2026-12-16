@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
@@ -12,8 +12,8 @@ const root = mkdtempSync(join(tmpdir(), 'hangar18-'));
 process.env.HOME = root;
 mkdirSync(join(root, 'web'));
 writeFileSync(join(root, 'web', 'index.html'), '<!doctype html><title>Hangar 18</title>');
-mkdirSync(join(root, 'app'));
-writeFileSync(join(root, 'app', 'FEATURES.md'), '# Features\n\n## Search\n\nFind things.\n');
+mkdirSync(join(root, 'app', '.hangar18'), { recursive: true });
+writeFileSync(join(root, 'app', '.hangar18', 'FEATURES.md'), '# Features\n\n## Search\n\nFind things.\n');
 await register({ name: 'app', path: join(root, 'app') });
 
 const changes: Changes = new EventEmitter();
@@ -39,6 +39,51 @@ it('serves a file and its items', async () => {
 it('returns 404 for a missing file', async () => {
   const res = await app.request('/api/projects/app/files/BUGS.md');
   expect(res.status).toBe(404);
+});
+
+const send = (method: string, url: string, body: object) =>
+  app.request(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+const features = () => readFileSync(join(root, 'app', '.hangar18', 'FEATURES.md'), 'utf8');
+
+it('adds, edits and removes items', async () => {
+  await send('POST', '/api/projects/app/items/FEATURES.md', { title: 'Export', body: 'As CSV.' });
+  expect(features()).toBe('# Features\n\n## Search\nFind things.\n\n\n\n## Export\nAs CSV.\n');
+  await send('PUT', '/api/projects/app/items/FEATURES.md', {
+    title: 'Export',
+    item: { title: 'Export', body: 'As PDF.' },
+  });
+  expect(features()).toContain('## Export\nAs PDF.\n');
+  await send('DELETE', '/api/projects/app/items/FEATURES.md', { title: 'Export' });
+  expect(features()).toBe('# Features\n\n## Search\nFind things.\n');
+});
+
+it('writes a whole file, but not one that is read only', async () => {
+  writeFileSync(join(root, 'app', '.hangar18', 'SCRATCHPAD.md'), '# Scratchpad\n');
+  await send('PUT', '/api/projects/app/files/SCRATCHPAD.md', { content: '# Scratchpad\n\nNotes.\n' });
+  expect(readFileSync(join(root, 'app', '.hangar18', 'SCRATCHPAD.md'), 'utf8')).toBe('# Scratchpad\n\nNotes.\n');
+  const res = await send('PUT', '/api/projects/app/files/README.md', { content: 'Hacked' });
+  expect(res.status).toBe(500);
+});
+
+it('saves a pasted image and serves it back', async () => {
+  const png = new Uint8Array([137, 80, 78, 71]);
+  const saved = await app.request('/api/projects/app/media', {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/png' },
+    body: png,
+  });
+  const { file } = await saved.json();
+  expect(file).toMatch(/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-[0-9a-f]{4}\.png$/);
+  const res = await app.request(`/api/projects/app/media/${file}`);
+  expect(res.headers.get('Content-Type')).toBe('image/png');
+  expect(new Uint8Array(await res.arrayBuffer())).toEqual(png);
+});
+
+it('serves only images from the media folder', async () => {
+  writeFileSync(join(root, 'app', '.hangar18', 'project.json'), '{}');
+  expect((await app.request('/api/projects/app/media/..%2Fproject.json')).status).toBe(404);
+  expect((await app.request('/api/projects/app/media/..%2F..%2Fsecret.png')).status).toBe(404);
 });
 
 it('pushes changes as server-sent events', async () => {

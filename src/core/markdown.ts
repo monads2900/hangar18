@@ -15,4 +15,13 @@ const splitItems = (md: string): Item[] => {
   return items.map((item) => ({ ...item, body: item.body.trim() }));
 };
 
-export { splitItems };
+/** The reverse of splitItems: the H1 title, then the items, three blank lines apart. */
+const joinItems = (title: string, items: Item[]) => {
+  const body = items.map((item) => `## ${item.title}\n${item.body}`.trim()).join('\n\n\n\n');
+  return `${`# ${title}\n\n${body}`.trim()}\n`;
+};
+
+/** The text of the H1, which every project file starts with. */
+const fileTitle = (md: string) => (/^# (.+)$/m.exec(md) as RegExpExecArray)[1] as string;
+
+export { fileTitle, joinItems, splitItems };

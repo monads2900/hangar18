@@ -22,7 +22,12 @@ const Overview = ({ project }: { project: string }) => {
         </fieldset>
       </div>
       <div className="card-body">
-        {data && ('error' in data ? <p className="muted">{data.error}</p> : <Markdown source={data.content} />)}
+        {data &&
+          ('error' in data ? (
+            <p className="muted">{data.error}</p>
+          ) : (
+            <Markdown source={data.content} project={project} />
+          ))}
       </div>
     </section>
   );

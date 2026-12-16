@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { renderMarkdown, splitDate } from '../Markdown.js';
+import { renderMarkdown, splitDate, toPaths, toUrls } from '../Markdown.js';
 
 it('renders the allowed markdown', () => {
   expect(renderMarkdown('## Title\n\n**bold** and *italic*, [link](https://example.com)')).toBe(
@@ -7,11 +7,17 @@ it('renders the allowed markdown', () => {
   );
 });
 
-it('leaves out inline code, images and HTML', () => {
-  // An image is not rendered; its [alt](src) part still reads as a link.
+it('renders images, but leaves out inline code and HTML', () => {
   expect(renderMarkdown('`code` ![alt](x.png) <b>html</b>')).toBe(
-    '<p>`code` !<a href="x.png">alt</a> &lt;b&gt;html&lt;/b&gt;</p>\n',
+    '<p>`code` <img src="x.png" alt="alt"> &lt;b&gt;html&lt;/b&gt;</p>\n',
   );
+});
+
+it('points media paths at the API and back', () => {
+  const md = 'Shot: ![](media/a.png)';
+  const withUrls = toUrls(md, 'my app');
+  expect(withUrls).toBe('Shot: ![](/api/projects/my%20app/media/a.png)');
+  expect(toPaths(withUrls, 'my app')).toBe(md);
 });
 
 it('renders checkboxes', () => {

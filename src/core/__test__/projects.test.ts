@@ -17,12 +17,12 @@ afterEach(() => {
   process.env.HOME = realHome;
 });
 
-/** Creates a registered project whose FEATURES.md was last changed at `editedAt` (seconds). */
+/** Creates a registered project whose .hangar18/FEATURES.md was last changed at `editedAt` (seconds). */
 const createProject = async (name: string, editedAt: number, settings?: object) => {
   const path = join(root, name);
   mkdirSync(join(path, '.hangar18'), { recursive: true });
-  writeFileSync(join(path, 'FEATURES.md'), '# Features\n');
-  utimesSync(join(path, 'FEATURES.md'), editedAt, editedAt);
+  writeFileSync(join(path, '.hangar18', 'FEATURES.md'), '# Features\n');
+  utimesSync(join(path, '.hangar18', 'FEATURES.md'), editedAt, editedAt);
   if (settings) writeFileSync(join(path, '.hangar18', 'project.json'), JSON.stringify(settings));
   await register({ name, path });
   return path;

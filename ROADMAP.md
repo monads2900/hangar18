@@ -17,11 +17,14 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 ## Decisions
 
 - **Minimal footprint on a project.** Hangar 18 adds only:
-  - top-level `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` (next to `README.md` and `CLAUDE.md`)
-  - a `.hangar18/` folder in the project, starting with `.hangar18/project.json`:
+  - a top-level `CHANGELOG.md` (next to `README.md` and `CLAUDE.md`), always in git
+  - a `.hangar18/` folder with the Hangar 18 data: `FEATURES.md`, `BUGS.md`, `SCRATCHPAD.md`, `media/` (pasted
+    images) and `project.json`:
     ```json
     { "repo": "https://gitea.example/me/invoicer", "stagingPort": 41002 }
     ```
+  - At registration the skill asks whether `.hangar18/` goes into git; if not, it is git-ignored and the data lives
+    only on that machine. Hangar 18 itself doesn't care: it reads and writes the files either way.
 - **Code and data are separate.**
   - Code: the cloned Hangar 18 repo, wherever the user put it. Updating is `git pull` + build + restart.
     Nothing is copied, so nothing gets out of sync.
@@ -67,7 +70,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 ## Phase 2: The hangar18 skill
 
 - [x] `skill/hangar18/SKILL.md`, which tells Claude how to:
-  - [x] create missing `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` with the right H1
+  - [x] create missing `CHANGELOG.md` and `.hangar18/FEATURES.md`, `BUGS.md`, `SCRATCHPAD.md` with the right H1
   - [x] create `.hangar18/project.json`: repo link (from the git remote, confirmed with the user) and staging port
   - [x] run `hangar18 register` / `hangar18 unregister` with the project's name and absolute path
   - [x] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title` with a body of bullet points only)
@@ -117,12 +120,16 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 8: Editing
 
-- [ ] `joinItems` (H1 title, H2 items, three blank lines between items) with tests
-- [ ] Write API: add, edit, remove items; save whole documents
-- [ ] WYSIWYG editor (TipTap) restricted to the allowed markdown
-- [ ] Formatting toolbar (H2 only on Scratchpad)
-- [ ] Edit in place on Overview, Features, Bugs, Scratchpad (Changelog stays read-only)
-- [ ] Scratchpad Rich text / Markdown switch
+- [x] `joinItems` (H1 title, H2 items, three blank lines between items) with tests
+- [x] Write API: add, edit, remove items; save whole documents. Only `FEATURES.md`, `BUGS.md` and `SCRATCHPAD.md`
+  can be written: `README.md` and `CLAUDE.md` are read only, and only Claude writes the changelog
+- [x] WYSIWYG editor (TipTap) restricted to the allowed markdown
+- [x] Formatting toolbar (H2 only on Scratchpad)
+- [x] Features and Bugs: add and edit in a popup with a Save button, remove with a confirm; new items go at the bottom
+- [x] Scratchpad edited in place, saved at most every 10 s while typing and when leaving; Rich text / Markdown switch
+- [x] Features, bugs and scratchpad move into `.hangar18/`; the skill asks whether that folder goes into git
+- [x] Paste images into Features, Bugs and Scratchpad: saved as `.hangar18/media/<date>-<random>.<ext>`
+  (PNG, JPEG, GIF, WebP) and written as `![](media/<file>)`, so Claude can open them
 
 ---
 
@@ -138,4 +145,4 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Open questions
 
-1. Media storage location and how media links to a feature (needed only for the Media tab).
+1. How Playwright media links to a feature (needed only for the Media tab); it is stored in `.hangar18/media/`.

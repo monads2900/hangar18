@@ -19,8 +19,10 @@ Hangar 18 is the absolute minimal interface over those files:
 
 - **No database, no hidden state.** Everything is read from and written to plain files. In-memory caches are fine,
   as long as they are dropped when the file changes.
-- **Minimal footprint on a project.** In a registered project Hangar 18 only touches `FEATURES.md`, `BUGS.md`,
-  `CHANGELOG.md`, `SCRATCHPAD.md` (top level), `README.md`/`CLAUDE.md` (when the user edits them) and `.hangar18/`.
+- **Minimal footprint on a project.** In a registered project Hangar 18 only touches `CHANGELOG.md` (top level,
+  always in git) and `.hangar18/`: `FEATURES.md`, `BUGS.md`, `SCRATCHPAD.md`, `media/` and `project.json`, in git
+  or not as the user chose at registration. It shows `README.md` and `CLAUDE.md` but never writes them, and it
+  writes only `FEATURES.md`, `BUGS.md`, `SCRATCHPAD.md` and `media/`; the changelog is Claude's.
 - **Hangar 18's own data** lives in `~/.hangar18/` (the registry), never in this repo.
 - **Trusted callers, no defensive code.** Everything that calls Hangar 18 is Claude Code (through the skill and
   CLI) or the user. Don't validate payloads whose shape is documented, and don't guard against unlikely input:
@@ -29,7 +31,7 @@ Hangar 18 is the absolute minimal interface over those files:
   message in the UI instead of handling it in code paths.
 - **Same data from every side:** a change made in the browser, over SSH or by Claude must show up everywhere.
 - Allowed markdown in project files: H1–H4, bold, italic, links, bulleted/numbered lists, checkboxes,
-  fenced code blocks and tables. No inline code, images or HTML. Item files use H2 for item titles, separated by
+  fenced code blocks and tables; images only in features, bugs and scratchpad, from `media/`. No inline code or HTML. Item files use H2 for item titles, separated by
   exactly three blank lines; changelog titles are `YYYY-MM-DD: title`, newest first, and their bodies are bullet points only. Details in the handoff.
 
 ## Stack and layout
@@ -40,10 +42,10 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vit
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`), `markdown.ts` (`splitItems`) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `saveMedia`, `readMedia`), `markdown.ts` (`splitItems`, `joinItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
-| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `tabs/` (one component per tab), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
+| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `Editor.tsx` (TipTap with the toolbar), `tabs/` (one component per tab), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
 | `src/shared/` | Types shared by server and web (API shapes); the web can't import `src/core`, which uses Node |
 | `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |
 
@@ -85,7 +87,7 @@ Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The re
   `npm run build` and `launchctl kickstart -k gui/$(id -u)/dev.hangar18.server`.
 
 - Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
-- This repo is itself a Hangar 18 project: `FEATURES.md`, `BUGS.md`, `CHANGELOG.md` and `SCRATCHPAD.md` follow
+- This repo is itself a Hangar 18 project, with `.hangar18/` in git: `CHANGELOG.md` and `.hangar18/*.md` follow
   the rules in `skill/hangar18/SKILL.md`.
 - When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`.
 - Keep dependencies few; ask before adding a large one.

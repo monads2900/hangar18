@@ -12,3 +12,6 @@ scraps/
 
 # SonarQube scanner working folder
 .scannerwork/
+
+# Ignnoring hangar18 for now
+.hangar18/

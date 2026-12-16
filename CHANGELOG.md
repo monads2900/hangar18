@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-16: Added editing
+- Phase 8 of the roadmap: features, bugs and the scratchpad can be edited in Hangar 18
+- Features and bugs are added and edited in a popup with a title, a formatting toolbar and a Save button
+- Inside a table the toolbar adds buttons to add and delete rows and columns
+- New features and bugs go at the bottom of the file; removing one asks for a confirm first
+- The scratchpad is edited in place in rich text or markdown, and saved at most every 10 seconds while typing
+- Edits to an item reread the file first, so changes Claude made in the meantime are kept
+- README.md and CLAUDE.md stay read only, and only Claude writes the changelog
+- Features, bugs and the scratchpad moved into the .hangar18 folder; the skill asks whether that folder goes into git
+- Images pasted into features, bugs and the scratchpad are saved in .hangar18/media, so Claude can open them too
+
+
+
 ## 2026-12-16: Added the first tabs
 - Phase 7 of the roadmap: every tab now shows its file, read only, and updates live when the file changes
 - Overview shows README.md or CLAUDE.md, with a switch between the two
