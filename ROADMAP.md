@@ -23,8 +23,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
     { "repo": "https://gitea.example/me/invoicer", "stagingPort": 41002 }
     ```
 - **Code and data are separate.**
-  - Code: the cloned Hangar 18 repo, wherever the user put it. Updating is `git pull` + build + restart,
-    wrapped in `hangar18 update`. Nothing is copied, so nothing gets out of sync.
+  - Code: the cloned Hangar 18 repo, wherever the user put it. Updating is `git pull` + build + restart.
+    Nothing is copied, so nothing gets out of sync.
   - Data: `~/.hangar18/registry.json` in the user's home folder: name and path of every registered project
     (the only list of projects; no folder scanning).
 - **`hangar18` CLI** (in this repo, put on the PATH at install) has two commands, `register` and `unregister`,
@@ -32,7 +32,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
   It is put on the PATH as a small shim script in `~/.hangar18/bin/hangar18` that runs the CLI from the repo,
   so it keeps working when the active Node version changes.
 - **Install through Claude.** `INSTALL.md` is written for Claude Code to follow: it installs dependencies,
-  finds a free port and suggests it, puts the CLI on the PATH, installs the skill, and sets up the service.
+  finds a free port and suggests it, puts the CLI on the PATH, links the skill, and sets up the service.
+  There is no install, service or update code: Claude follows the steps.
 - **`hangar18` skill** in `~/.claude/skills/` teaches Claude in any project how to register and unregister it.
 - **Network:** the server serves the frontend and API on one port, set with `HANGAR18_PORT` (default 4180) in the
   service definition. `HANGAR18_HOST` is `127.0.0.1`
@@ -75,14 +76,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 3: Install and service
 
-- [ ] `INSTALL.md` for Claude to follow: check Node version, `npm ci`, build, suggest a free port and confirm it with the user, ask whether it should be reachable from other devices (host),
-      write the port and host into the service definition, write the shim to `~/.hangar18/bin/` and add that folder to the PATH, copy the skill to `~/.claude/skills/`, install the service
-- [ ] `hangar18 service install | uninstall | status | restart`, per OS:
-  - [ ] Linux: systemd user unit (with `loginctl enable-linger` so it runs without a login session)
-  - [ ] macOS: launchd LaunchAgent plist
-  - [ ] Windows: Task Scheduler task at logon (later; documented as not yet supported until then)
-- [ ] `hangar18 update`: `git pull`, `npm ci`, build, restart the service
-- [ ] Optional `Dockerfile` / compose example for people who want Docker (mounts `~/.hangar18` and the project folders)
+- [x] `INSTALL.md` for Claude to follow, no install code: check Node, build, suggest a free port and confirm it,
+      ask whether it should be reachable from other devices, write the `~/.hangar18/bin/hangar18` shim and add it
+      to the PATH, link the skill into `~/.claude/skills/`, install the service, check the health endpoint
+- [x] Service: launchd LaunchAgent on macOS, systemd user unit (with linger) on Linux
+- [x] Update and uninstall steps in the same file
+- [x] Installed on macOS by following INSTALL.md
+- [ ] Install on the VM (Linux)
 
 ## Phase 4: File layer (server)
 
@@ -130,7 +130,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - Media tab (Playwright screenshots and videos)
 - Phone layouts + installable to the home screen
 - MCP server so Claude can call Hangar 18 directly (shown in the Sketch)
-- Windows service support
+- Windows support
+- Docker image, for people who prefer it over a service
 - Mattermost bot
 
 ## Open questions

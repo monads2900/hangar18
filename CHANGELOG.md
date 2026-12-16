@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16: Added the install guide
+Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as a service, without install code.
+
+- Checks Node, builds, suggests a free port and asks whether Hangar 18 should be reachable from the network
+- Puts the hangar18 command on the PATH and links the skill into the Claude skills folder
+- Runs Hangar 18 as a launchd service on macOS and a systemd user service on Linux
+- Steps to update and uninstall
+
+
+
 ## 2026-12-16: Added the hangar18 skill
 Phase 2 of the roadmap: a Claude Code skill that registers a project with Hangar 18.
 

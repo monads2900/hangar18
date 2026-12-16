@@ -38,6 +38,7 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, websocket later), React + Vite, Vitest
 
 | Path | What |
 |---|---|
+| `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
 | `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
@@ -55,7 +56,7 @@ Server imports use NodeNext resolution: relative imports need a `.js` extension 
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Server on :4180 (tsx watch) + Vite on :5173 with `/api` proxied; open http://localhost:5173 |
+| `npm run dev` | Server on :4181 (tsx watch) + Vite on :5173 with `/api` proxied; open http://localhost:5173 |
 | `npm run build` | Builds web and server into `dist/` |
 | `npm start` | Runs the built server; serves the web app and API on one port |
 | `npm run cli -- <command> '<json>'` | Runs the CLI from source |
@@ -77,6 +78,11 @@ Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The re
 - **Least code that does the job:** no speculative helpers, layers or commands. Add them when a feature needs them.
 
 ## Working style
+
+- **The user runs the app, not Claude.** Hangar 18 runs as a service on :4180 (the built `dist/`), and the user
+  keeps `npm run dev` open on :5173 (server :4181) to watch changes live. Don't start, stop or restart either;
+  verify work with `npm run check`. After a change the service should pick up, say so: the user runs
+  `npm run build` and `launchctl kickstart -k gui/$(id -u)/dev.hangar18.server`.
 
 - Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
 - This repo is itself a Hangar 18 project: `FEATURES.md`, `BUGS.md`, `CHANGELOG.md` and `SCRATCHPAD.md` follow
