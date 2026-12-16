@@ -105,7 +105,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 ## Phase 6: Simple frontend shell
 
 - [x] Dark theme from the handoff tokens, Inter + JetBrains Mono
-- [x] Project menu (24 px bar along the left edge, opens over the page on hover, caret pins it open, last edited first)
+- [x] Project menu (a thin bar along the left edge, opens over the page on hover, caret pins it open, last edited first)
 - [x] Home opens the last edited project with the menu pinned open
 - [x] Project header: name, repo button, Staging button (`:port`, new tab), tabs
 - [x] Markdown rendering with markdown-it, restricted to the allowed elements
@@ -131,12 +131,23 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Paste images into Features, Bugs and Scratchpad: saved as `.hangar18/media/<date>-<random>.<ext>`
   (PNG, JPEG, GIF, WebP) and written as `![](media/<file>)`, so Claude can open them
 
+## Phase 9: Media tab and app icon
+
+- [x] Media tab: the images in `.hangar18/media/`, as a virtualized grid or list, with title and time since added
+- [x] Drop an image anywhere on the tab: a popup asks for its title, which becomes the file name
+- [x] Delete one image, or several in select mode (no undo: deletes ask for a confirm)
+- [x] Phone sizes for the Media tab: two columns, 44 px tap targets, trash button always shown
+- [x] Project menu from the new design: 40 px, logo at the top, "hangar18" with the turned 18
+- [x] Page title hangar18, favicon, home screen icon and web app manifest
+- [x] Removing a feature or bug deletes its images, unless another item or note still shows them; the skill does the
+  same when Claude finishes the work
+
 ---
 
 ## Later
 
 - Chat over the Claude Agent SDK (sessions, resume, permission prompts, tool call rows)
-- Media tab (Playwright screenshots and videos)
+- Videos in the Media tab (Playwright recordings)
 - Phone layouts + installable to the home screen
 - MCP server so Claude can call Hangar 18 directly (shown in the Sketch)
 - Windows support
@@ -145,4 +156,4 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Open questions
 
-1. How Playwright media links to a feature (needed only for the Media tab); it is stored in `.hangar18/media/`.
+1. How Claude saves Playwright screenshots and videos to `.hangar18/media/` (no link to a feature needed).

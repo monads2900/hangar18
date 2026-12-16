@@ -42,10 +42,10 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vit
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `saveMedia`, `readMedia`), `markdown.ts` (`splitItems`, `joinItems`) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `removeItem`, `saveMedia`, `listMedia`, `readMedia`, `deleteMedia`), `markdown.ts` (`splitItems`, `joinItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
-| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `Editor.tsx` (TipTap with the toolbar), `tabs/` (one component per tab), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
+| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `Editor.tsx` (TipTap with the toolbar), `virtual.ts` (draws only the rows on screen), `tabs/` (one component per tab), `public/` (icons and the web app manifest), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
 | `src/shared/` | Types shared by server and web (API shapes); the web can't import `src/core`, which uses Node |
 | `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |
 
@@ -87,7 +87,7 @@ Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The re
   `npm run build` and `launchctl kickstart -k gui/$(id -u)/dev.hangar18.server`.
 
 - Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
-- This repo is itself a Hangar 18 project, with `.hangar18/` in git: `CHANGELOG.md` and `.hangar18/*.md` follow
+- This repo is itself a Hangar 18 project, with `.hangar18/` git-ignored for now: `CHANGELOG.md` and `.hangar18/*.md` follow
   the rules in `skill/hangar18/SKILL.md`.
 - When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`.
 - Keep dependencies few; ask before adding a large one.

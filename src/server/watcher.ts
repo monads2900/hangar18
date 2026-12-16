@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { type FSWatcher, watch } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { SERVED_FILES } from '../core/projects.js';
 import { hangarHome, readRegistry } from '../core/registry.js';
 
@@ -8,23 +8,30 @@ type Change = { type: 'registry' } | { type: 'file'; project: string; file: stri
 
 type Changes = EventEmitter<{ change: [Change] }>;
 
-/** Watches a folder rather than its files, so files replaced by an editor's rename stay watched. */
-const watchDir = (dir: string, onFile: (file: string) => void) => {
+/**
+ * Watches a folder rather than its files, so files replaced by an editor's rename stay watched. Recursive also
+ * watches its subfolders, even ones created later.
+ */
+const watchDir = (dir: string, recursive: boolean, onFile: (file: string) => void) => {
   try {
-    return [watch(dir, (_event, file) => file && onFile(file)).on('error', () => {})];
+    return [watch(dir, { recursive }, (_event, file) => file && onFile(file)).on('error', () => {})];
   } catch {
     // A missing folder: the UI shows the project's files as missing.
     return [];
   }
 };
 
-/** The name the API knows a changed file by, for a path in the project; undefined for files it doesn't serve. */
-const fileNamed = (relative: string) =>
-  relative === '.hangar18/project.json'
-    ? relative
-    : Object.keys(SERVED_FILES).find((name) => SERVED_FILES[name] === relative);
+/**
+ * The name the API knows a changed file by, for a path in the project: `media` for the media folder and anything in
+ * it, undefined for files it doesn't serve.
+ */
+const fileNamed = (relative: string) => {
+  if (relative === '.hangar18/project.json') return relative;
+  if (relative === '.hangar18/media' || relative.startsWith('.hangar18/media/')) return 'media';
+  return Object.keys(SERVED_FILES).find((name) => SERVED_FILES[name] === relative);
+};
 
-/** Emits a change whenever the registry or a registered project's served files or settings change. */
+/** Emits a change whenever the registry or a registered project's served files, media or settings change. */
 const watchProjects = async () => {
   const changes: Changes = new EventEmitter();
   let watchers: FSWatcher[] = [];
@@ -38,13 +45,13 @@ const watchProjects = async () => {
         if (file) changes.emit('change', { type: 'file', project: name, file });
       };
       return [
-        ...watchDir(path, onChange),
-        ...watchDir(join(path, '.hangar18'), (file) => onChange(`.hangar18/${file}`)),
+        ...watchDir(path, false, onChange),
+        ...watchDir(join(path, '.hangar18'), true, (file) => onChange(`.hangar18/${file.replaceAll(sep, '/')}`)),
       ];
     });
   };
 
-  watchDir(hangarHome(), (file) => {
+  watchDir(hangarHome(), false, (file) => {
     if (file !== 'registry.json') return;
     changes.emit('change', { type: 'registry' });
     watchAll();

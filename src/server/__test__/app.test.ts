@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
@@ -58,6 +58,22 @@ it('adds, edits and removes items', async () => {
   expect(features()).toBe('# Features\n\n## Search\nFind things.\n');
 });
 
+it('deletes the images of a removed item that nothing else shows', async () => {
+  const media = join(root, 'app', '.hangar18', 'media');
+  mkdirSync(media, { recursive: true });
+  for (const file of ['only.png', 'shared.png']) writeFileSync(join(media, file), '');
+  writeFileSync(join(root, 'app', '.hangar18', 'BUGS.md'), '# Bugs\n\n## Crash\n![shot](media/shared.png)\n');
+  await send('POST', '/api/projects/app/items/FEATURES.md', {
+    title: 'Upload',
+    body: '![before](media/only.png)\n![also](media/shared.png)',
+  });
+  await send('DELETE', '/api/projects/app/items/FEATURES.md', { title: 'Upload' });
+  expect(existsSync(join(media, 'only.png'))).toBe(false);
+  expect(existsSync(join(media, 'shared.png'))).toBe(true);
+  rmSync(media, { recursive: true });
+  rmSync(join(root, 'app', '.hangar18', 'BUGS.md'));
+});
+
 it('writes a whole file, but not one that is read only', async () => {
   writeFileSync(join(root, 'app', '.hangar18', 'SCRATCHPAD.md'), '# Scratchpad\n');
   await send('PUT', '/api/projects/app/files/SCRATCHPAD.md', { content: '# Scratchpad\n\nNotes.\n' });
@@ -78,6 +94,27 @@ it('saves a pasted image and serves it back', async () => {
   const res = await app.request(`/api/projects/app/media/${file}`);
   expect(res.headers.get('Content-Type')).toBe('image/png');
   expect(new Uint8Array(await res.arrayBuffer())).toEqual(png);
+});
+
+const upload = (query: string) =>
+  app.request(`/api/projects/app/media${query}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/png' },
+    body: new Uint8Array([137, 80, 78, 71]),
+  });
+
+it('saves a dropped image under its title, without overwriting one with the same title', async () => {
+  expect(await (await upload('?title=Login%20page,%20step%202!')).json()).toEqual({ file: 'login-page-step-2.png' });
+  const { file } = await (await upload('?title=Login%20page%20step%202')).json();
+  expect(file).toMatch(/^login-page-step-2-[0-9a-f]{4}\.png$/);
+});
+
+it('lists the media newest first and deletes it', async () => {
+  const listed = await (await app.request('/api/projects/app/media')).json();
+  expect(listed.length).toBe(3);
+  expect(listed[0]).toEqual({ file: expect.stringMatching(/^login-page-step-2-/), addedAt: expect.any(Number) });
+  await send('DELETE', '/api/projects/app/media', { files: listed.map((m: { file: string }) => m.file) });
+  expect(await (await app.request('/api/projects/app/media')).json()).toEqual([]);
 });
 
 it('serves only images from the media folder', async () => {

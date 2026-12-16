@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-16: Added the Media tab and the app icon
+- The Media tab shows the images in .hangar18/media as a grid or a list, with their title and how long ago they were added
+- Only the rows on screen are drawn, so a long list of images stays fast
+- Dropping an image anywhere on the Media tab asks for a title and saves the image under that name
+- Images can be deleted one by one, or several at once in select mode; both ask for a confirm first
+- On phones the grid has two columns, the buttons are larger and the trash button is always shown
+- The project menu is 40 px wide, with the app logo at the top and the name "hangar18" when it is open
+- The page is called hangar18 and has a favicon, a home screen icon and a web app manifest
+- Removing a feature or bug in hangar18 also deletes its images, unless another feature, bug or note still shows them
+- The skill deletes a feature's or bug's images once the work is done, with the same exception
+
+
+
 ## 2026-12-16: Added editing
 - Phase 8 of the roadmap: features, bugs and the scratchpad can be edited in Hangar 18
 - Features and bugs are added and edited in a popup with a title, a formatting toolbar and a Save button
@@ -10,6 +23,7 @@
 - README.md and CLAUDE.md stay read only, and only Claude writes the changelog
 - Features, bugs and the scratchpad moved into the .hangar18 folder; the skill asks whether that folder goes into git
 - Images pasted into features, bugs and the scratchpad are saved in .hangar18/media, so Claude can open them too
+- Images are shown at most 480 × 320 px; the saved file keeps its original size
 
 
 

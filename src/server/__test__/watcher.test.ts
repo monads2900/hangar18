@@ -27,6 +27,16 @@ it('reports a change to the project settings', async () => {
   expect(await change).toEqual([{ type: 'file', project: 'app', file: '.hangar18/project.json' }]);
 });
 
+it('reports a change in the media folder, also when the folder is new', async () => {
+  const created = once(changes, 'change');
+  mkdirSync(join(root, 'app', '.hangar18', 'media'));
+  expect(await created).toEqual([{ type: 'file', project: 'app', file: 'media' }]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const change = once(changes, 'change');
+  writeFileSync(join(root, 'app', '.hangar18', 'media', 'shot.png'), '');
+  expect(await change).toEqual([{ type: 'file', project: 'app', file: 'media' }]);
+});
+
 it('reports a registry change and watches newly registered projects', async () => {
   mkdirSync(join(root, 'other'));
   const registryChange = once(changes, 'change');

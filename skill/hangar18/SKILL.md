@@ -15,7 +15,7 @@ the data. You (Claude) and the user both read and write them.
 | `.hangar18/FEATURES.md` | Features to build |
 | `.hangar18/BUGS.md` | Bugs to fix |
 | `.hangar18/SCRATCHPAD.md` | Loose notes |
-| `.hangar18/media/` | Images pasted into those three files |
+| `.hangar18/media/` | Images pasted into those three files, and images the user drops on the Media tab |
 | `.hangar18/project.json` | Repo link and staging port |
 
 ## Register a project
@@ -102,5 +102,8 @@ Load the font set once at startup instead of on every render.
 - When you fix a bug from `.hangar18/BUGS.md`, remove it from the file.
 - When a feature, bug or note has an image, open it (`.hangar18/media/<file>`) with Read when it helps: it is often
   a screenshot of what the user means.
+- When you have finished a feature or fixed a bug that had images, delete those images from `.hangar18/media/`,
+  unless another file in `.hangar18/` still shows them. Note the file names when you remove the item, because you
+  still need the images while you work on it. (Removing an item in Hangar 18 itself deletes its images the same way.)
 - When you finish a piece of work, add an entry at the top of `CHANGELOG.md`. Only you write the changelog.
 - `.hangar18/SCRATCHPAD.md` is shared loose notes: add to it when useful, don't rewrite what the user wrote.

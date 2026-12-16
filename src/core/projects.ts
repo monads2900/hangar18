@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
-import type { Item, ProjectSummary } from '../shared/api.js';
+import { type Item, MEDIA_TYPES, type MediaFile, type ProjectSummary } from '../shared/api.js';
 import { fileTitle, joinItems, splitItems } from './markdown.js';
 import { readRegistry } from './registry.js';
 
@@ -24,16 +24,8 @@ const SERVED_FILES: Record<string, string> = {
 /** The files whose changes count as editing the project. */
 const EDITED_FILES = ['CHANGELOG.md', '.hangar18/FEATURES.md', '.hangar18/BUGS.md', '.hangar18/SCRATCHPAD.md'];
 
-/** Pasted images, next to the md files that show them: `.hangar18/media/<file>`. */
+/** Pasted and dropped images, next to the md files that show them: `.hangar18/media/<file>`. */
 const MEDIA_DIR = join('.hangar18', 'media');
-
-/** Image types that can be pasted, with their extension. No SVG: it can carry scripts. */
-const MEDIA_TYPES: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-};
 
 /** The files the API writes: README.md and CLAUDE.md are read only, and only Claude writes the changelog. */
 const WRITABLE_FILES = ['FEATURES.md', 'BUGS.md', 'SCRATCHPAD.md'];
@@ -97,25 +89,91 @@ const changeItems = async (name: string, file: string, change: (items: Item[]) =
   await writeServedFile(name, file, joinItems(fileTitle(content), change(splitItems(content))));
 };
 
-/** Saves a pasted image under a new name, `2026-12-16-14-35-02-a1b2.png`, and returns that name. */
-const saveMedia = async (name: string, type: string, data: Uint8Array) => {
-  const dir = join((await projectPath(name)) as string, MEDIA_DIR);
+const mediaDir = async (name: string) => join((await projectPath(name)) as string, MEDIA_DIR);
+
+const typeOf = (file: string) => Object.keys(MEDIA_TYPES).find((t) => MEDIA_TYPES[t] === extname(file).slice(1));
+
+/** `Login page, step 2!` becomes `login-page-step-2`: safe in a file name and in a markdown link. */
+const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const randomPart = () => randomBytes(2).toString('hex');
+
+/**
+ * Saves an image and returns its file name: the title as a slug, or the time for a pasted image or an empty slug
+ * (`2026-12-16-14-35-02-a1b2.png`). A title that is taken gets a random part, so no image is overwritten.
+ */
+const saveMedia = async (name: string, title: string | undefined, type: string, data: Uint8Array) => {
+  const dir = await mediaDir(name);
   const extension = MEDIA_TYPES[type];
-  if (!extension) throw new Error(`${type} can't be pasted`);
-  const file = `${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}-${randomBytes(2).toString('hex')}.${extension}`;
+  if (!extension) throw new Error(`${type} can't be saved`);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, file), data);
-  return file;
+  const base =
+    (title && slug(title)) || `${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}-${randomPart()}`;
+  for (const file of [`${base}.${extension}`, `${base}-${randomPart()}.${extension}`]) {
+    try {
+      await writeFile(join(dir, file), data, { flag: 'wx' });
+      return file;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    }
+  }
+  throw new Error(`${base} is taken`);
+};
+
+/** The images in the media folder, newest first; none when the folder doesn't exist yet. */
+const listMedia = async (name: string): Promise<MediaFile[]> => {
+  const dir = await mediaDir(name);
+  const files = (await readdir(dir).catch(() => [])).filter(typeOf);
+  const media = await Promise.all(
+    files.map(async (file) => ({ file, addedAt: (await stat(join(dir, file))).mtimeMs })),
+  );
+  return media.sort((a, b) => b.addedAt - a.addedAt);
+};
+
+/** Deletes images from the media folder; basename keeps it inside that folder. */
+const deleteMedia = async (name: string, files: string[]) => {
+  const dir = await mediaDir(name);
+  await Promise.all(files.map((file) => rm(join(dir, basename(file)), { force: true })));
+};
+
+/** The media files an md file shows: `![...](media/<file>)`. */
+const mediaIn = (md: string) => [...md.matchAll(/\]\(media\/([^)\s]+)\)/g)].map((match) => match[1] as string);
+
+/** Removes an item, and deletes the images it showed that no feature, bug or note still shows. */
+const removeItem = async (name: string, file: string, title: string) => {
+  const item = splitItems((await readServedFile(name, file)) as string).find((i) => i.title === title) as Item;
+  await changeItems(name, file, (items) => items.filter((i) => i.title !== title));
+  const files = await Promise.all(WRITABLE_FILES.map((f) => readServedFile(name, f)));
+  const shown = files.flatMap((md) => mediaIn(md ?? ''));
+  await deleteMedia(
+    name,
+    mediaIn(item.body).filter((media) => !shown.includes(media)),
+  );
 };
 
 /** An image from the media folder with its type, or undefined when it is missing or not an image. */
 const readMedia = async (name: string, file: string) => {
   const path = await projectPath(name);
-  const type = Object.keys(MEDIA_TYPES).find((t) => MEDIA_TYPES[t] === extname(file).slice(1));
+  const type = typeOf(file);
   if (!path || !type) return undefined;
   // basename keeps the read inside the media folder.
   const data = await readFile(join(path, MEDIA_DIR, basename(file))).catch(() => undefined);
   return data && { data, type };
 };
 
-export { changeItems, listProjects, readMedia, readServedFile, SERVED_FILES, saveMedia, writeServedFile };
+export {
+  changeItems,
+  deleteMedia,
+  listMedia,
+  listProjects,
+  readMedia,
+  readServedFile,
+  removeItem,
+  SERVED_FILES,
+  saveMedia,
+  writeServedFile,
+};

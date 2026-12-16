@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "*.ts", "*.json", "!scraps", "!dist", "!package-lock.json"]
+    "includes": ["src/**", "*.ts", "*.json", "!scraps", "!dist", "!src/web/public", "!package-lock.json"]
   },
   "formatter": {
     "enabled": true,

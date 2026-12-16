@@ -3,7 +3,17 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { splitItems } from '../core/markdown.js';
-import { changeItems, listProjects, readMedia, readServedFile, saveMedia, writeServedFile } from '../core/projects.js';
+import {
+  changeItems,
+  deleteMedia,
+  listMedia,
+  listProjects,
+  readMedia,
+  readServedFile,
+  removeItem,
+  saveMedia,
+  writeServedFile,
+} from '../core/projects.js';
 import type { HealthResponse, Item } from '../shared/api.js';
 import type { Change, Changes } from './watcher.js';
 
@@ -53,14 +63,23 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
   app.delete('/api/projects/:name/items/:file', async (c) => {
     const { name, file } = c.req.param();
     const { title } = await c.req.json<{ title: string }>();
-    await changeItems(name, file, (items) => items.filter((i) => i.title !== title));
+    await removeItem(name, file, title);
     return c.body(null, 204);
   });
 
+  app.get('/api/projects/:name/media', async (c) => c.json(await listMedia(c.req.param('name'))));
+
+  // The image is the raw body; a dropped image comes with a title (`?title=Login page`), a pasted one without.
   app.post('/api/projects/:name/media', async (c) => {
     const type = c.req.header('Content-Type') as string;
-    const file = await saveMedia(c.req.param('name'), type, new Uint8Array(await c.req.arrayBuffer()));
-    return c.json({ file });
+    const data = new Uint8Array(await c.req.arrayBuffer());
+    return c.json({ file: await saveMedia(c.req.param('name'), c.req.query('title'), type, data) });
+  });
+
+  app.delete('/api/projects/:name/media', async (c) => {
+    const { files } = await c.req.json<{ files: string[] }>();
+    await deleteMedia(c.req.param('name'), files);
+    return c.body(null, 204);
   });
 
   app.get('/api/projects/:name/media/:file', async (c) => {

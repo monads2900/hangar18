@@ -5,6 +5,7 @@ import { ProjectHeader } from './ProjectHeader.js';
 import { ProjectRail } from './ProjectRail.js';
 import { Changelog } from './tabs/Changelog.js';
 import { Items } from './tabs/Items.js';
+import { Media } from './tabs/Media.js';
 import { Overview } from './tabs/Overview.js';
 import { Scratchpad } from './tabs/Scratchpad.js';
 
@@ -23,6 +24,9 @@ const useRoute = () => {
   }, []);
   return route;
 };
+
+/** Tabs that use the full width; the others are narrower, for reading. */
+const WIDE_TABS = ['', 'overview', 'media'];
 
 const Tab = ({ project, tab }: { project: string; tab: string }) => {
   if (tab === 'features')
@@ -45,6 +49,7 @@ const Tab = ({ project, tab }: { project: string; tab: string }) => {
     );
   if (tab === 'changelog') return <Changelog project={project} />;
   if (tab === 'scratchpad') return <Scratchpad project={project} />;
+  if (tab === 'media') return <Media project={project} />;
   return <Overview project={project} />;
 };
 
@@ -59,10 +64,11 @@ const App = () => {
 
   return (
     <div className="layout">
-      <ProjectRail projects={projects} active={project.name} pinned={!name} />
+      {/* Going home opens the menu again. */}
+      <ProjectRail key={name ? 'project' : 'home'} projects={projects} active={project.name} pinned={!name} />
       <div className="page">
         <ProjectHeader project={project} tab={tab || 'overview'} />
-        <main className={tab && tab !== 'overview' ? 'content narrow' : 'content'}>
+        <main className={WIDE_TABS.includes(tab) ? 'content' : 'content narrow'}>
           <Tab key={project.name} project={project.name} tab={tab} />
         </main>
       </div>

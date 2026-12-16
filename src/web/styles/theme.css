@@ -66,9 +66,9 @@ body {
   padding: 24px 32px 32px;
 }
 
-/* Project menu: a 24px space with the menu laid over it, so opening it never moves the page. */
+/* Project menu: a 40px space with the menu laid over it, so opening it never moves the page. */
 .rail-space {
-  width: 24px;
+  width: 40px;
   flex: none;
 }
 
@@ -77,9 +77,10 @@ body {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 24px;
+  width: 40px;
   z-index: 20;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--menu);
   border-right: 1px solid var(--border);
@@ -88,11 +89,58 @@ body {
     box-shadow 0.16s ease;
 }
 
-.rail-panel {
-  flex: 1;
-  min-width: 0;
+.rail-top {
+  flex: none;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  height: 52px;
+  margin-bottom: 8px;
+}
+
+.rail-logo {
+  flex: none;
+  width: 40px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-logo path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rail-name {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+/* writing-mode, not a rotate transform, so the "18" takes up its turned space. */
+.rail-name span {
+  margin-left: 2px;
+  line-height: 1;
+  letter-spacing: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.rail-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.rail-name,
+.rail-list {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.12s ease;
@@ -100,13 +148,12 @@ body {
 
 .rail-handle {
   flex: none;
-  width: 24px;
+  width: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-left: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -123,15 +170,10 @@ body {
   box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
 }
 
-.rail.open .rail-panel,
-.rail:has(:focus-visible) .rail-panel {
+.rail.open :is(.rail-name, .rail-list),
+.rail:has(:focus-visible) :is(.rail-name, .rail-list) {
   opacity: 1;
   visibility: visible;
-}
-
-.rail.open .rail-handle,
-.rail:has(:focus-visible) .rail-handle {
-  border-left-color: var(--border);
 }
 
 /* Hover only opens the menu on devices that can hover; touch screens use the caret. */
@@ -141,13 +183,9 @@ body {
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
   }
 
-  .rail:hover .rail-panel {
+  .rail:hover :is(.rail-name, .rail-list) {
     opacity: 1;
     visibility: visible;
-  }
-
-  .rail:hover .rail-handle {
-    border-left-color: var(--border);
   }
 }
 
@@ -163,18 +201,9 @@ body {
   transform: rotate(180deg);
 }
 
-.rail-title {
-  padding: 10px 14px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
 .rail-list {
   flex: 1;
+  min-width: 0;
   overflow: hidden auto;
   padding: 2px 6px 8px;
 }
@@ -428,7 +457,10 @@ body {
 /* Editing */
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -715,10 +747,254 @@ body {
 
 /* Pasted images */
 .md img {
-  max-width: 100%;
+  max-width: min(100%, 480px);
+  max-height: 320px;
   border-radius: 6px;
 }
 
 .md img.ProseMirror-selectednode {
   outline: 2px solid var(--accent);
+}
+
+/* Media */
+.button.plain {
+  border-color: transparent;
+  background: transparent;
+  color: #b4b9ff;
+}
+
+.button.danger {
+  border-color: rgba(245, 120, 120, 0.45);
+  background: rgba(245, 120, 120, 0.12);
+  color: #f5a3a3;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.actions .switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-height: 24px;
+  padding: 0;
+}
+
+.media-empty {
+  margin: 40px 0;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.gallery.card {
+  overflow: hidden;
+}
+
+.gallery-rows {
+  display: grid;
+}
+
+.media-thumb {
+  display: block;
+  overflow: hidden;
+  background: #1d1d27;
+}
+
+.media-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-title {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #ececf3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-when {
+  font-size: 11px;
+}
+
+.media-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #9d9daf;
+  cursor: pointer;
+}
+
+.media-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  cursor: pointer;
+}
+
+.media-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.media-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.media-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.media-card .media-thumb {
+  flex: 1;
+  min-height: 0;
+}
+
+.media-card .media-caption {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  padding: 0 12px;
+}
+
+/* In select mode the whole card toggles its checkbox. */
+.media-card .media-check {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 14px;
+}
+
+.media-card .media-checkbox {
+  box-shadow: 0 0 0 6px rgba(17, 17, 24, 0.75);
+  border-radius: 3px;
+}
+
+/* The trash button shows on hover and keyboard focus; touch screens always show it. */
+.media-card .media-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(17, 17, 24, 0.8);
+  color: #f5a3a3;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.media-card:hover .media-delete,
+.media-card:focus-within .media-delete {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .media-card .media-delete {
+    opacity: 1;
+  }
+}
+
+.media-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.media-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.media-row.selected {
+  background: rgba(128, 136, 255, 0.1);
+}
+
+.media-row .media-check {
+  width: 28px;
+  height: 28px;
+}
+
+.media-row .media-thumb {
+  flex: none;
+  width: 56px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 5px;
+}
+
+.media-row .media-caption {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-row .media-title {
+  flex: 1;
+  font-size: 12px;
+}
+
+.media-row .media-when {
+  flex: none;
+  width: 96px;
+  font-size: 12px;
+  text-align: right;
+}
+
+.dialog-preview {
+  display: block;
+  max-width: calc(100% - 32px);
+  max-height: 50vh;
+  margin: 16px auto 0;
+  border-radius: 6px;
+}
+
+/* Phones: 44px tap targets, as in the mobile designs. */
+@media (max-width: 600px) {
+  .actions .button {
+    min-height: 44px;
+  }
+
+  .actions .switch button {
+    width: 44px;
+    min-height: 38px;
+  }
+
+  .media-delete {
+    width: 36px;
+    height: 36px;
+  }
+
+  .media-row .media-check {
+    width: 44px;
+    height: 44px;
+  }
 }
