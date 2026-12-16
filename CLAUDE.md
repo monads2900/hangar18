@@ -38,6 +38,7 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, websocket later), React + Vite, Vitest
 
 | Path | What |
 |---|---|
+| `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
 | `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`) and entry point (`main.ts`) |
@@ -78,7 +79,8 @@ Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The re
 ## Working style
 
 - Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
-- When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`
-  (`## YYYY-MM-DD: title`, three blank lines between entries, no inline code).
+- This repo is itself a Hangar 18 project: `FEATURES.md`, `BUGS.md`, `CHANGELOG.md` and `SCRATCHPAD.md` follow
+  the rules in `skill/hangar18/SKILL.md`.
+- When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`.
 - Keep dependencies few; ask before adding a large one.
 - Commit only when asked.

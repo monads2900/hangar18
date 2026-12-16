@@ -65,13 +65,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 2: The hangar18 skill
 
-- [ ] `skill/hangar18/SKILL.md`, which tells Claude how to:
-  - [ ] create missing `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` with the right H1
-  - [ ] create `.hangar18/project.json`: repo link (read from the git remote, confirm with the user) and staging port
-  - [ ] run `hangar18 register` / `hangar18 unregister` with the project's name and absolute path
-  - [ ] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title`)
-  - [ ] follow the working rules: remove a feature/bug when picking it up, add a CHANGELOG entry when done
-- [ ] Hangar 18 registers itself as its first project (dogfood)
+- [x] `skill/hangar18/SKILL.md`, which tells Claude how to:
+  - [x] create missing `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` with the right H1
+  - [x] create `.hangar18/project.json`: repo link (from the git remote, confirmed with the user) and staging port
+  - [x] run `hangar18 register` / `hangar18 unregister` with the project's name and absolute path
+  - [x] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title`)
+  - [x] follow the working rules: remove a feature/bug when picking it up, add a CHANGELOG entry when done
+- [x] Hangar 18 registers itself as its first project (dogfood)
 
 ## Phase 3: Install and service
 
