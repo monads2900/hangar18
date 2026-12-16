@@ -40,7 +40,7 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, websocket later), React + Vite, Vitest
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readProjectFile`), `markdown.ts` (`splitItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`) and entry point (`main.ts`) |
 | `src/web/` | React app; Vite root. `styles/theme.css` holds the colour and font tokens |

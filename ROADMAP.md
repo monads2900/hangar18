@@ -87,11 +87,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 4: File layer (server)
 
-- [ ] Read the registry; per project read `.hangar18/project.json` (repo link, staging port); sort projects last edited first
-- [ ] `splitItems` / `joinItems` with tests for the format rules (H1 title, H2 items, three blank lines, fences)
-- [ ] Changelog title parsing (`YYYY-MM-DD: title`), newest first
-- [ ] Read on open, cache until the file changes (no parsing at startup)
-- [ ] A plain message when a project's folder or one of its md files is missing
+- [x] `listProjects()`: the registry plus each `.hangar18/project.json` (repo link, staging port), last edited first
+      (newest change to one of the four md files)
+- [x] `readProjectFile(path, file)`: a file's contents, or `undefined` when it is missing so the UI can show a message
+- [x] `splitItems` with tests (the H1 file title is not an item; each H2 starts an item, its body runs to the next H2; `## ` inside code blocks stays body)
+- No cache: the files are small and read per request. Add one only if it gets slow.
 
 ## Phase 5: API + live updates
 
@@ -112,12 +112,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [ ] Overview: README.md / CLAUDE.md switch, rendered
 - [ ] Features: cards with title + body
 - [ ] Bugs: cards with title + body
-- [ ] Changelog: timeline (date, title, body)
+- [ ] Changelog: timeline (date, title, body); split `YYYY-MM-DD: title`
 - [ ] Scratchpad: one rendered document
 
 ## Phase 8: Editing
 
-- [ ] Write API: add, edit, remove items; save whole documents (atomic writes)
+- [ ] `joinItems` (H1 title, H2 items, three blank lines between items) with tests
+- [ ] Write API: add, edit, remove items; save whole documents
 - [ ] WYSIWYG editor (TipTap) restricted to the allowed markdown
 - [ ] Formatting toolbar (H2 only on Scratchpad)
 - [ ] Edit in place on Overview, Features, Bugs, Scratchpad (Changelog stays read-only)

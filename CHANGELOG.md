@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16: Added the file layer
+Phase 4 of the roadmap: the server side that reads the registered projects and their files.
+
+- Lists the registered projects with their repo link and staging port, last edited first
+- Reads a file from a project, and tells when it is missing so the UI can show a message
+- Splits FEATURES.md, BUGS.md and CHANGELOG.md into items: an H2 title with its body
+
+
+
 ## 2026-12-16: Added the install guide
 Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as a service, without install code.
 

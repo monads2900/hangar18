@@ -1,0 +1,44 @@
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { listProjects, readProjectFile } from '../projects.js';
+import { register } from '../registry.js';
+
+// The registry lives in ~/.hangar18: point HOME at a temp folder so tests never touch the real one.
+const realHome = process.env.HOME;
+let root: string;
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'hangar18-'));
+  process.env.HOME = root;
+});
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+  process.env.HOME = realHome;
+});
+
+/** Creates a registered project whose FEATURES.md was last changed at `editedAt` (seconds). */
+const createProject = async (name: string, editedAt: number, settings?: object) => {
+  const path = join(root, name);
+  mkdirSync(join(path, '.hangar18'), { recursive: true });
+  writeFileSync(join(path, 'FEATURES.md'), '# Features\n');
+  utimesSync(join(path, 'FEATURES.md'), editedAt, editedAt);
+  if (settings) writeFileSync(join(path, '.hangar18', 'project.json'), JSON.stringify(settings));
+  await register({ name, path });
+  return path;
+};
+
+it('lists projects with their settings, last edited first', async () => {
+  await createProject('old', 1_000, { repo: 'https://git.example/old' });
+  await createProject('new', 2_000, { stagingPort: 41002 });
+  expect(await listProjects()).toEqual([
+    { name: 'new', path: join(root, 'new'), stagingPort: 41002, editedAt: 2_000_000 },
+    { name: 'old', path: join(root, 'old'), repo: 'https://git.example/old', editedAt: 1_000_000 },
+  ]);
+});
+
+it('reads a project file, or undefined when it is missing', async () => {
+  const path = await createProject('app', 1_000);
+  expect(await readProjectFile(path, 'FEATURES.md')).toBe('# Features\n');
+  expect(await readProjectFile(path, 'BUGS.md')).toBeUndefined();
+});
