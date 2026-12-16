@@ -286,42 +286,205 @@ body {
   font-weight: 600;
 }
 
+/* Tabs */
+.content.narrow {
+  max-width: 880px;
+}
+
+.tab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-body);
+  font-size: 11px;
+}
+
+.intro {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9d9daf;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-body {
+  padding: 20px 24px 16px;
+}
+
+.switch {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.switch button {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9d9daf;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.switch button.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-strong);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entry {
+  padding: 12px 16px 14px;
+}
+
+.entry h2,
+.timeline h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.timeline {
+  list-style: none;
+  margin: 4px 0 0 6px;
+  padding: 0 0 0 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.timeline > li {
+  position: relative;
+  padding: 0 0 24px;
+}
+
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: -29px;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.timeline .date {
+  font-size: 11px;
+  line-height: 16px;
+  color: #b4b9ff;
+}
+
+.timeline h2 {
+  margin: 2px 0 6px;
+}
+
 /* Rendered markdown */
+.md {
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+
 .md h1,
 .md h2 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-strong);
 }
 
-.md h3,
-.md h4 {
-  margin: 18px 0 6px;
-  font-size: 13px;
+.md h3 {
+  margin: 14px 0 6px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: var(--text);
+  color: #ececf3;
+}
+
+.md h4 {
+  margin: 12px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #d6d6e0;
 }
 
 .md p,
 .md ul,
 .md ol {
-  margin: 0 0 10px;
-  line-height: 1.6;
-  color: var(--text-body);
+  margin: 0 0 8px;
 }
 
 .md ul,
 .md ol {
-  padding-left: 18px;
+  padding-left: 20px;
+}
+
+.md li:has(> input, > p > input) {
+  list-style: none;
+  margin-left: -20px;
+}
+
+.md input {
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
 }
 
 .md a {
-  color: var(--button-text);
+  color: #b4b9ff;
 }
 
 .md pre {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   padding: 10px 12px;
   overflow-x: auto;
   border: 1px solid var(--border);
@@ -329,19 +492,47 @@ body {
   background: #0c0c11;
   color: #d6d6e0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .md table {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   border-collapse: collapse;
-  color: var(--text-body);
+  font-size: 12.5px;
 }
 
 .md th,
 .md td {
-  padding: 6px 10px;
-  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   text-align: left;
+}
+
+.md th {
+  background: rgba(255, 255, 255, 0.04);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Changelog bodies are bullet points only: small accent dots, close together. */
+.timeline .md ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.timeline .md li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.timeline .md li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
 }

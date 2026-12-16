@@ -3,6 +3,10 @@ import type { ProjectSummary } from '../shared/api.js';
 import { useLive } from './live.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { ProjectRail } from './ProjectRail.js';
+import { Changelog } from './tabs/Changelog.js';
+import { Items } from './tabs/Items.js';
+import { Overview } from './tabs/Overview.js';
+import { Scratchpad } from './tabs/Scratchpad.js';
 
 /** Routes are hashes: `#/<project>/<tab>`. The home page is `#/` (or no hash). */
 const readRoute = () => {
@@ -20,6 +24,30 @@ const useRoute = () => {
   return route;
 };
 
+const Tab = ({ project, tab }: { project: string; tab: string }) => {
+  if (tab === 'features')
+    return (
+      <Items
+        project={project}
+        file="FEATURES.md"
+        label="Features"
+        intro="Ask Claude to pick up a feature: it takes one from this file and removes it. Finished work is added to CHANGELOG.md."
+      />
+    );
+  if (tab === 'bugs')
+    return (
+      <Items
+        project={project}
+        file="BUGS.md"
+        label="Bugs"
+        intro="Ask Claude to fix a bug: it removes the bug from this file when it is fixed and adds it to CHANGELOG.md."
+      />
+    );
+  if (tab === 'changelog') return <Changelog project={project} />;
+  if (tab === 'scratchpad') return <Scratchpad project={project} />;
+  return <Overview project={project} />;
+};
+
 const App = () => {
   const projects = useLive<ProjectSummary[]>('/api/projects');
   const { name, tab } = useRoute();
@@ -34,7 +62,9 @@ const App = () => {
       <ProjectRail projects={projects} active={project.name} pinned={!name} />
       <div className="page">
         <ProjectHeader project={project} tab={tab || 'overview'} />
-        <main className="content" />
+        <main className={tab && tab !== 'overview' ? 'content narrow' : 'content'}>
+          <Tab key={project.name} project={project.name} tab={tab} />
+        </main>
       </div>
     </div>
   );

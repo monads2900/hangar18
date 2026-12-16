@@ -70,7 +70,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
   - [x] create missing `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`, `SCRATCHPAD.md` with the right H1
   - [x] create `.hangar18/project.json`: repo link (from the git remote, confirmed with the user) and staging port
   - [x] run `hangar18 register` / `hangar18 unregister` with the project's name and absolute path
-  - [x] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title`)
+  - [x] follow the markdown rules (H2 items, three blank lines between items, changelog `YYYY-MM-DD: title` with a body of bullet points only)
   - [x] follow the working rules: remove a feature/bug when picking it up, add a CHANGELOG entry when done
 - [x] Hangar 18 registers itself as its first project (dogfood)
 
@@ -109,11 +109,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 7: First tabs (read-only)
 
-- [ ] Overview: README.md / CLAUDE.md switch, rendered
-- [ ] Features: cards with title + body
-- [ ] Bugs: cards with title + body
-- [ ] Changelog: timeline (date, title, body); split `YYYY-MM-DD: title`
-- [ ] Scratchpad: one rendered document
+- [x] Overview: README.md / CLAUDE.md switch, rendered
+- [x] Features: cards with title + body
+- [x] Bugs: cards with title + body
+- [x] Changelog: timeline (date, title, body); split `YYYY-MM-DD: title`
+- [x] Scratchpad: one rendered document
 
 ## Phase 8: Editing
 

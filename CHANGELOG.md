@@ -1,8 +1,17 @@
 # Changelog
 
-## 2026-12-16: Added the frontend shell
-Phase 6 of the roadmap: the first real screens, with the tabs still empty.
+## 2026-12-16: Added the first tabs
+- Phase 7 of the roadmap: every tab now shows its file, read only, and updates live when the file changes
+- Overview shows README.md or CLAUDE.md, with a switch between the two
+- Features and Bugs show one card per item, with the number of items
+- Changelog shows a timeline with the date apart from the title, newest first
+- Scratchpad shows the whole file as one document
+- A missing file shows a message instead of the tab
 
+
+
+## 2026-12-16: Added the frontend shell
+- Phase 6 of the roadmap: the first real screens, with the tabs still empty
 - Project menu as a thin bar along the left edge: it opens over the page on hover, and the caret pins it open for touch screens
 - The home page opens the last edited project with the menu pinned open; picking a project unpins it
 - Project header with the name, a Repo button, a Staging button that opens the staging port in a new tab, and the tabs
@@ -12,8 +21,7 @@ Phase 6 of the roadmap: the first real screens, with the tabs still empty.
 
 
 ## 2026-12-16: Added the API and live updates
-Phase 5 of the roadmap: the server now serves the projects and pushes changes as they happen.
-
+- Phase 5 of the roadmap: the server now serves the projects and pushes changes as they happen
 - Lists the registered projects, and serves a project's README.md, CLAUDE.md and four md files, whole or as items
 - Only those files can be read through the API, and a missing one returns a clear message
 - Watches the registry and each project's files, so a change from Claude, an editor or SSH reaches the browser
@@ -22,8 +30,7 @@ Phase 5 of the roadmap: the server now serves the projects and pushes changes as
 
 
 ## 2026-12-16: Added the file layer
-Phase 4 of the roadmap: the server side that reads the registered projects and their files.
-
+- Phase 4 of the roadmap: the server side that reads the registered projects and their files
 - Lists the registered projects with their repo link and staging port, last edited first
 - Reads a file from a project, and tells when it is missing so the UI can show a message
 - Splits FEATURES.md, BUGS.md and CHANGELOG.md into items: an H2 title with its body
@@ -31,8 +38,7 @@ Phase 4 of the roadmap: the server side that reads the registered projects and t
 
 
 ## 2026-12-16: Added the install guide
-Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as a service, without install code.
-
+- Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as a service, without install code
 - Checks Node, builds, suggests a free port and asks whether Hangar 18 should be reachable from the network
 - Puts the hangar18 command on the PATH and links the skill into the Claude skills folder
 - Runs Hangar 18 as a launchd service on macOS and a systemd user service on Linux
@@ -42,8 +48,7 @@ Phase 3 of the roadmap. INSTALL.md tells Claude Code how to install Hangar 18 as
 
 
 ## 2026-12-16: Added the hangar18 skill
-Phase 2 of the roadmap: a Claude Code skill that registers a project with Hangar 18.
-
+- Phase 2 of the roadmap: a Claude Code skill that registers a project with Hangar 18
 - Creates the missing FEATURES.md, BUGS.md, CHANGELOG.md and SCRATCHPAD.md, and the project.json with the repo link and staging port
 - Registers and unregisters the project with the hangar18 CLI
 - Describes the markdown rules for the four files and when Claude updates them
@@ -52,18 +57,15 @@ Phase 2 of the roadmap: a Claude Code skill that registers a project with Hangar
 
 
 ## 2026-12-16: Added the project registry and the hangar18 CLI
-Phase 1 of the roadmap. Registered projects are kept in registry.json in the .hangar18 folder in the home folder:
-a list of objects with a name and a path, so Hangar 18 can list the project titles and find each project's folder.
-
+- Phase 1 of the roadmap: registered projects are kept in registry.json in the .hangar18 folder in the home folder
+- Each project is an object with a name and a path, so Hangar 18 can list the project titles and find each project's folder
 - register: takes a JSON payload with a name and a path; registering the same path again replaces it
 - unregister: takes the same payload and removes the project with that path
 
 
 
 ## 2026-12-15: Set up the project skeleton
-Phase 0 of the roadmap: a Node and TypeScript project that Hangar 18 is built on.
-
-### Added
+- Phase 0 of the roadmap: a Node and TypeScript project that Hangar 18 is built on
 - Hono server with a health endpoint; in production it also serves the built web app on the same port
 - React and Vite frontend with the dark theme tokens and the Inter and JetBrains Mono fonts, bundled locally
 - Shared types for the API between server and web

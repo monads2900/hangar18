@@ -1,5 +1,4 @@
-/** One H2 section of FEATURES.md, BUGS.md or CHANGELOG.md. */
-type Item = { title: string; body: string };
+import type { Item } from '../shared/api.js';
 
 const FENCE = /^\s*(```|~~~)/;
 
@@ -16,4 +15,4 @@ const splitItems = (md: string): Item[] => {
   return items.map((item) => ({ ...item, body: item.body.trim() }));
 };
 
-export { type Item, splitItems };
+export { splitItems };

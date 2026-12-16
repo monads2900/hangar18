@@ -30,7 +30,7 @@ Hangar 18 is the absolute minimal interface over those files:
 - **Same data from every side:** a change made in the browser, over SSH or by Claude must show up everywhere.
 - Allowed markdown in project files: H1–H4, bold, italic, links, bulleted/numbered lists, checkboxes,
   fenced code blocks and tables. No inline code, images or HTML. Item files use H2 for item titles, separated by
-  exactly three blank lines; changelog titles are `YYYY-MM-DD: title`, newest first. Details in the handoff.
+  exactly three blank lines; changelog titles are `YYYY-MM-DD: title`, newest first, and their bodies are bullet points only. Details in the handoff.
 
 ## Stack and layout
 
@@ -43,7 +43,7 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vit
 | `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`), `markdown.ts` (`splitItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
-| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `markdown.ts` (`renderMarkdown`), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
+| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `tabs/` (one component per tab), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
 | `src/shared/` | Types shared by server and web (API shapes); the web can't import `src/core`, which uses Node |
 | `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |
 

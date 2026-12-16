@@ -56,7 +56,8 @@ and tables. Not allowed: inline code, images, HTML.
 - The H1 is the file title (`# Features`) and stays the only H1.
 - `FEATURES.md`, `BUGS.md`, `CHANGELOG.md`: every item starts with an H2 title. Bodies use H3 and H4 only.
   Items are separated by exactly three blank lines.
-- `CHANGELOG.md`: titles are `## YYYY-MM-DD: what was done`, newest first.
+- `CHANGELOG.md`: titles are `## YYYY-MM-DD: what was done`, newest first. The body is only a bulleted list:
+  no paragraphs, headings, other lists, code blocks or tables.
 - `SCRATCHPAD.md`: one free document; H2, H3 and H4 are all allowed.
 
 ```markdown
