@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16: Added the API and live updates
+Phase 5 of the roadmap: the server now serves the projects and pushes changes as they happen.
+
+- Lists the registered projects, and serves a project's README.md, CLAUDE.md and four md files, whole or as items
+- Only those files can be read through the API, and a missing one returns a clear message
+- Watches the registry and each project's files, so a change from Claude, an editor or SSH reaches the browser
+- Changes are pushed as server-sent events, which Hono supports without extra packages
+
+
+
 ## 2026-12-16: Added the file layer
 Phase 4 of the roadmap: the server side that reads the registered projects and their files.
 

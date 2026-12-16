@@ -34,4 +34,4 @@ const unregister = async (project: Project) => {
   await saveRegistry((await readRegistry()).filter((p) => p.path !== project.path));
 };
 
-export { type Project, readRegistry, register, unregister };
+export { hangarHome, type Project, readRegistry, register, unregister };

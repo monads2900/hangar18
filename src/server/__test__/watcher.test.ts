@@ -1,0 +1,39 @@
+import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { register } from '../../core/registry.js';
+import { watchProjects } from '../watcher.js';
+
+// The registry lives in ~/.hangar18: point HOME at a temp folder so tests never touch the real one.
+const root = mkdtempSync(join(tmpdir(), 'hangar18-'));
+process.env.HOME = root;
+mkdirSync(join(root, 'app', '.hangar18'), { recursive: true });
+await register({ name: 'app', path: join(root, 'app') });
+const changes = await watchProjects();
+// macOS can still report the registry write above: let it pass before the tests listen.
+await new Promise((resolve) => setTimeout(resolve, 200));
+
+it('reports a change to a served file', async () => {
+  const change = once(changes, 'change');
+  writeFileSync(join(root, 'app', 'FEATURES.md'), '# Features\n');
+  expect(await change).toEqual([{ type: 'file', project: 'app', file: 'FEATURES.md' }]);
+});
+
+it('reports a change to the project settings', async () => {
+  const change = once(changes, 'change');
+  writeFileSync(join(root, 'app', '.hangar18', 'project.json'), '{}');
+  expect(await change).toEqual([{ type: 'file', project: 'app', file: '.hangar18/project.json' }]);
+});
+
+it('reports a registry change and watches newly registered projects', async () => {
+  mkdirSync(join(root, 'other'));
+  const registryChange = once(changes, 'change');
+  await register({ name: 'other', path: join(root, 'other') });
+  expect(await registryChange).toEqual([{ type: 'registry' }]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const change = once(changes, 'change');
+  writeFileSync(join(root, 'other', 'BUGS.md'), '# Bugs\n');
+  expect(await change).toEqual([{ type: 'file', project: 'other', file: 'BUGS.md' }]);
+});

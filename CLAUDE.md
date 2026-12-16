@@ -34,15 +34,15 @@ Hangar 18 is the absolute minimal interface over those files:
 
 ## Stack and layout
 
-Node (>= 22.12) + TypeScript, Hono (HTTP, websocket later), React + Vite, Vitest, Biome.
+Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vitest, Biome.
 
 | Path | What |
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readProjectFile`), `markdown.ts` (`splitItems`) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`), `markdown.ts` (`splitItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
-| `src/server/` | Hono app (`app.ts`, testable via `app.request()`) and entry point (`main.ts`) |
+| `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
 | `src/web/` | React app; Vite root. `styles/theme.css` holds the colour and font tokens |
 | `src/shared/` | Types shared by server and web (API shapes) |
 | `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |

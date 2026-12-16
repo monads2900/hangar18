@@ -42,7 +42,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
   no login, so anyone who can reach that IP and port can read and edit the project files.
 - **Runs as a system service** by default: systemd on Linux (the VM), launchd on macOS, a Windows option later.
   Docker is possible but not the default.
-- **Stack:** Node + Hono (HTTP + websocket) + React, TypeScript everywhere.
+- **Stack:** Node + Hono (HTTP + server-sent events) + React, TypeScript everywhere.
 
 ---
 
@@ -95,9 +95,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 5: API + live updates
 
-- [ ] REST: list projects, read a project's files, read items
-- [ ] File watcher on `README.md`, `CLAUDE.md`, the four md files, `.hangar18/project.json` and `~/.hangar18/registry.json`
-- [ ] Websocket pushes file changes to the browser
+- [x] REST: list projects, read a project's files, read items
+- [x] File watcher on `README.md`, `CLAUDE.md`, the four md files, `.hangar18/project.json` and `~/.hangar18/registry.json`
+- [x] Server-sent events push file changes to the browser (built into Hono; a websocket would need two extra packages)
 
 ## Phase 6: Simple frontend shell
 

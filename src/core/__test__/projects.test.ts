@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { listProjects, readProjectFile } from '../projects.js';
+import { listProjects, readServedFile } from '../projects.js';
 import { register } from '../registry.js';
 
 // The registry lives in ~/.hangar18: point HOME at a temp folder so tests never touch the real one.
@@ -37,8 +37,10 @@ it('lists projects with their settings, last edited first', async () => {
   ]);
 });
 
-it('reads a project file, or undefined when it is missing', async () => {
+it('reads a served file, or undefined when it is missing or not served', async () => {
   const path = await createProject('app', 1_000);
-  expect(await readProjectFile(path, 'FEATURES.md')).toBe('# Features\n');
-  expect(await readProjectFile(path, 'BUGS.md')).toBeUndefined();
+  writeFileSync(join(path, 'secret.txt'), 'secret');
+  expect(await readServedFile('app', 'FEATURES.md')).toBe('# Features\n');
+  expect(await readServedFile('app', 'BUGS.md')).toBeUndefined();
+  expect(await readServedFile('app', 'secret.txt')).toBeUndefined();
 });

@@ -10,6 +10,9 @@ type ProjectSummary = Project & ProjectSettings & { editedAt: number };
 
 const PROJECT_FILES = ['FEATURES.md', 'BUGS.md', 'CHANGELOG.md', 'SCRATCHPAD.md'];
 
+/** The files the API serves; nothing else in a project can be read through it. */
+const SERVED_FILES = ['README.md', 'CLAUDE.md', ...PROJECT_FILES];
+
 /** Contents of a file in the project, or undefined when it is missing (the UI shows a message). */
 const readProjectFile = async (projectPath: string, file: string) => {
   try {
@@ -47,4 +50,10 @@ const listProjects = async (): Promise<ProjectSummary[]> => {
   return summaries.sort((a, b) => b.editedAt - a.editedAt);
 };
 
-export { listProjects, type ProjectSummary, readProjectFile };
+/** A served file of a registered project, or undefined when it is missing or not served. */
+const readServedFile = async (name: string, file: string) => {
+  const project = (await readRegistry()).find((p) => p.name === name);
+  return project && SERVED_FILES.includes(file) ? readProjectFile(project.path, file) : undefined;
+};
+
+export { listProjects, type ProjectSummary, readServedFile, SERVED_FILES };
