@@ -1,12 +1,10 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type Project, readRegistry } from './registry.js';
+import type { ProjectSummary } from '../shared/api.js';
+import { readRegistry } from './registry.js';
 
 /** `<project>/.hangar18/project.json` */
 type ProjectSettings = { repo?: string; stagingPort?: number };
-
-/** A registered project with its settings and when its md files last changed. */
-type ProjectSummary = Project & ProjectSettings & { editedAt: number };
 
 const PROJECT_FILES = ['FEATURES.md', 'BUGS.md', 'CHANGELOG.md', 'SCRATCHPAD.md'];
 
@@ -56,4 +54,4 @@ const readServedFile = async (name: string, file: string) => {
   return project && SERVED_FILES.includes(file) ? readProjectFile(project.path, file) : undefined;
 };
 
-export { listProjects, type ProjectSummary, readServedFile, SERVED_FILES };
+export { listProjects, readServedFile, SERVED_FILES };

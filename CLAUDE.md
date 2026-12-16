@@ -43,8 +43,8 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vit
 | `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`), `markdown.ts` (`splitItems`) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
-| `src/web/` | React app; Vite root. `styles/theme.css` holds the colour and font tokens |
-| `src/shared/` | Types shared by server and web (API shapes) |
+| `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change), `markdown.ts` (`renderMarkdown`), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
+| `src/shared/` | Types shared by server and web (API shapes); the web can't import `src/core`, which uses Node |
 | `dist/` | Build output, mirroring `src/`; `dist/web` is served by the server in production |
 
 Tests live in a `__test__/` folder next to the code they test (`src/core/__test__/registry.test.ts` tests

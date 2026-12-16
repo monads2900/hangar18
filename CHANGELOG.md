@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16: Added the frontend shell
+Phase 6 of the roadmap: the first real screens, with the tabs still empty.
+
+- Project menu as a thin bar along the left edge: it opens over the page on hover, and the caret pins it open for touch screens
+- The home page opens the last edited project with the menu pinned open; picking a project unpins it
+- Project header with the name, a Repo button, a Staging button that opens the staging port in a new tab, and the tabs
+- The project list updates live when a project is registered or its files change
+- Markdown rendering limited to the allowed elements, with checkboxes, ready for the tabs
+
+
+
 ## 2026-12-16: Added the API and live updates
 Phase 5 of the roadmap: the server now serves the projects and pushes changes as they happen.
 

@@ -101,11 +101,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 6: Simple frontend shell
 
-- [ ] Dark theme from the handoff tokens, Inter + JetBrains Mono
-- [ ] Project menu (left rail, collapsed, expands on hover, last edited first)
-- [ ] Home opens the last edited project with the menu expanded
-- [ ] Project header: name, repo button, Staging button (`:port`, new tab), tabs
-- [ ] Markdown rendering with markdown-it, restricted to the allowed elements
+- [x] Dark theme from the handoff tokens, Inter + JetBrains Mono
+- [x] Project menu (24 px bar along the left edge, opens over the page on hover, caret pins it open, last edited first)
+- [x] Home opens the last edited project with the menu pinned open
+- [x] Project header: name, repo button, Staging button (`:port`, new tab), tabs
+- [x] Markdown rendering with markdown-it, restricted to the allowed elements
 
 ## Phase 7: First tabs (read-only)
 

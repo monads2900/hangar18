@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react';
+
+/** One connection for the whole page; the server sends a message for every file change. */
+const events = new EventSource('/api/events');
+
+/** JSON from the API, fetched again on every change and whenever the connection comes back. */
+const useLive = <T>(url: string) => {
+  const [data, setData] = useState<T>();
+
+  useEffect(() => {
+    const load = () =>
+      fetch(url)
+        .then((res) => res.json())
+        .then(setData);
+    load();
+    events.addEventListener('open', load);
+    events.addEventListener('message', load);
+    return () => {
+      events.removeEventListener('open', load);
+      events.removeEventListener('message', load);
+    };
+  }, [url]);
+
+  return data;
+};
+
+export { useLive };

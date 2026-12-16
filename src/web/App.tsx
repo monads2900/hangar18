@@ -1,31 +1,42 @@
 import { useEffect, useState } from 'react';
-import type { HealthResponse } from '../shared/api.js';
+import type { ProjectSummary } from '../shared/api.js';
+import { useLive } from './live.js';
+import { ProjectHeader } from './ProjectHeader.js';
+import { ProjectRail } from './ProjectRail.js';
 
-type State = { kind: 'loading' } | { kind: 'ok'; health: HealthResponse } | { kind: 'error'; message: string };
+/** Routes are hashes: `#/<project>/<tab>`. The home page is `#/` (or no hash). */
+const readRoute = () => {
+  const [name = '', tab = ''] = location.hash.slice(2).split('/').map(decodeURIComponent);
+  return { name, tab };
+};
+
+const useRoute = () => {
+  const [route, setRoute] = useState(readRoute);
+  useEffect(() => {
+    const onChange = () => setRoute(readRoute());
+    addEventListener('hashchange', onChange);
+    return () => removeEventListener('hashchange', onChange);
+  }, []);
+  return route;
+};
 
 const App = () => {
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  const projects = useLive<ProjectSummary[]>('/api/projects');
+  const { name, tab } = useRoute();
+  if (!projects) return null;
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<HealthResponse>;
-      })
-      .then((health) => setState({ kind: 'ok', health }))
-      .catch((err: unknown) => setState({ kind: 'error', message: String(err) }));
-  }, []);
+  // Home shows the last edited project with the menu open.
+  const project = projects.find((p) => p.name === name) ?? projects[0];
+  if (!project) return <p className="empty muted">No projects registered yet. Ask Claude to register one.</p>;
 
   return (
-    <main className="splash">
-      <h1>Hangar 18</h1>
-      <p className="muted">Projects and Claude Code chats, straight from the files.</p>
-      <p className="status mono">
-        {state.kind === 'loading' && 'Connecting…'}
-        {state.kind === 'ok' && <span className="ok">● server {state.health.version}</span>}
-        {state.kind === 'error' && <span className="warn">● server unreachable ({state.message})</span>}
-      </p>
-    </main>
+    <div className="layout">
+      <ProjectRail projects={projects} active={project.name} pinned={!name} />
+      <div className="page">
+        <ProjectHeader project={project} tab={tab || 'overview'} />
+        <main className="content" />
+      </div>
+    </div>
   );
 };
 
