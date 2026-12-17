@@ -10,8 +10,9 @@ Hangar 18 is the absolute minimal interface over those files:
 - the registry (`~/.hangar18/registry.json`) is an array of `{ name, path }` objects, both strings: enough to
   list the project titles and find each project's folder.
 
-- `ROADMAP.md`: decisions, phases and status. Read it before starting work; check items off when they are done.
-- `scraps/devhub-handoff/HANDOFF.md`: the original design notes (then called "devhub"); `ROADMAP.md` wins where they differ.
+- `CHANGELOG.md`: what has been built, newest first. `.hangar18/FEATURES.md` and `.hangar18/BUGS.md`: what is left.
+- `scraps/devhub-handoff/HANDOFF.md`: the original design notes (then called "devhub"); the code and this file win
+  where they differ.
 - `scraps/devhub-handoff/design/*.dc.html`: screen designs. Use them as a visual reference, not as code to ship.
   `scraps/` is local only (git-ignored).
 
@@ -42,7 +43,7 @@ Node (>= 22.12) + TypeScript, Hono (HTTP, server-sent events), React + Vite, Vit
 |---|---|
 | `INSTALL.md` | Install, update and uninstall steps, for Claude to follow (macOS launchd, Linux systemd) |
 | `skill/hangar18/SKILL.md` | The skill Claude uses in other projects to register them and keep their md files in format |
-| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `removeItem`, `saveMedia`, `listMedia`, `readMedia`, `deleteMedia`), `markdown.ts` (`splitItems`, `joinItems`), `chats.ts` (`listChats`, `readChat`, `sendPrompt`, `stopChat`, `saveAttachment`: Claude Code sessions through the Agent SDK, run with the user's own `~/.local/bin/claude`; which runs are going is kept in memory) |
+| `src/core/` | Shared by server and CLI: `registry.ts` (`readRegistry`, `register`, `unregister`), `projects.ts` (`listProjects`, `readServedFile`, `writeServedFile`, `changeItems`, `removeItem`, `saveMedia`, `listMedia`, `readMedia`, `deleteMedia`), `markdown.ts` (`splitItems`, `joinItems`), `chats.ts` (`listChats`, `readChat`, `sendPrompt`, `answerApproval`, `stopChat`, `saveAttachment`: Claude Code sessions through the Agent SDK, run with the user's own `~/.local/bin/claude`; which runs are going, their permission prompts and what each chat allowed are kept in memory) |
 | `src/cli/` | The `hangar18` CLI: `hangar18 register\|unregister '{"name": "...", "path": "..."}'` |
 | `src/server/` | Hono app (`app.ts`, testable via `app.request()`), file watcher (`watcher.ts`) and entry point (`main.ts`) |
 | `src/web/` | React app; Vite root. `live.ts` (`useLive`: API data refetched on every change; `send`, `post`), `Markdown.tsx` (`renderMarkdown`, `splitDate`), `Editor.tsx` (TipTap with the toolbar), `virtual.ts` (draws only the rows on screen), `tabs/` (one component per tab), `public/` (icons and the web app manifest), routes as hashes (`#/<project>/<tab>`), `styles/theme.css` |
@@ -86,9 +87,10 @@ Env: `HANGAR18_PORT` (default 4180), `HANGAR18_HOST` (default 127.0.0.1). The re
   verify work with `npm run check`. After a change the service should pick up, say so: the user runs
   `npm run build` and `launchctl kickstart -k gui/$(id -u)/dev.hangar18.server`.
 
-- Build feature by feature, following `ROADMAP.md`. Tests for every piece of logic (file format, CLI, registry).
+- Build feature by feature, from `.hangar18/FEATURES.md` and `.hangar18/BUGS.md`. Tests for every piece of logic
+  (file format, CLI, registry).
 - This repo is itself a Hangar 18 project, with `.hangar18/` git-ignored for now: `CHANGELOG.md` and `.hangar18/*.md` follow
   the rules in `skill/hangar18/SKILL.md`.
-- When a feature is done: check it off in `ROADMAP.md` and add an entry at the top of `CHANGELOG.md`.
+- When a feature or bug is done: remove it from its file and add an entry at the top of `CHANGELOG.md`.
 - Keep dependencies few; ask before adding a large one.
 - Commit only when asked.

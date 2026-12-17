@@ -2,7 +2,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { listSessions, query } from '@anthropic-ai/claude-agent-sdk';
 import { expect, it, vi } from 'vitest';
-import { isRunning, listChats, sendPrompt, stopChat } from '../chats.js';
+import { answerApproval, isRunning, listChats, sendPrompt, stopChat } from '../chats.js';
 
 // No real Claude Code: each run is a fake that starts, waits until the test lets it go on, then ends.
 vi.mock('@anthropic-ai/claude-agent-sdk', async (original) => ({
@@ -30,21 +30,46 @@ const ended = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const failed = (result: string) => [{ type: 'result', subtype: 'success', is_error: true, result }];
 
-const errorOf = async (id: string) => {
+const chatOf = async (id: string) => {
   vi.mocked(listSessions).mockResolvedValueOnce([{ sessionId: id, summary: 'A chat', lastModified: 1 }] as never);
-  return (await listChats('/work/app'))[0]?.error;
+  return (await listChats('/work/app'))[0];
+};
+
+const errorOf = async (id: string) => (await chatOf(id))?.error;
+
+/** Claude Code asking to run `npm test`, with its suggestion for not asking again. */
+const askToTest = () => {
+  const canUseTool = vi.mocked(query).mock.lastCall?.[0].options?.canUseTool;
+  return canUseTool?.(
+    'Bash',
+    { command: 'npm test' },
+    {
+      signal: new AbortController().signal,
+      suggestions: [
+        {
+          type: 'addRules',
+          rules: [{ toolName: 'Bash', ruleContent: 'npm test:*' }],
+          behavior: 'allow',
+          destination: 'localSettings',
+        },
+      ],
+      title: 'Claude wants to run npm test',
+      toolUseID: 'tool-1',
+    },
+  );
 };
 
 it('runs a new chat in the project folder with the installed Claude Code until it ends', async () => {
   const { goOn } = fakeRun([{ type: 'result', subtype: 'success', is_error: false, result: 'Done' }]);
   const onChange = vi.fn();
   await sendPrompt('/work/app', 'chat-1', true, 'Add search', onChange);
-  expect(query).toHaveBeenLastCalledWith({
+  expect(vi.mocked(query).mock.lastCall?.[0]).toMatchObject({
     prompt: 'Add search',
     options: {
       cwd: '/work/app',
       pathToClaudeCodeExecutable: join(homedir(), '.local', 'bin', 'claude'),
       additionalDirectories: [join(homedir(), '.hangar18', 'attachments')],
+      allowedTools: [],
       sessionId: 'chat-1',
     },
   });
@@ -88,4 +113,45 @@ it('stops a run without calling it failed', async () => {
   expect(run.interrupt).toHaveBeenCalled();
   expect(isRunning('chat-4')).toBe(false);
   expect(await errorOf('chat-4')).toBe('');
+});
+
+it('waits on a permission prompt until it is allowed for the chat, and allows it again in the next run', async () => {
+  fakeRun([]);
+  const onChange = vi.fn();
+  await sendPrompt('/work/app', 'chat-5', false, 'Run the tests', onChange);
+  const answer = askToTest();
+  expect((await chatOf('chat-5'))?.approvals).toEqual([
+    {
+      id: 'tool-1',
+      title: 'Claude wants to run npm test',
+      target: 'npm test',
+      details: '$ npm test\n\n',
+      diff: false,
+      forChat: true,
+    },
+  ]);
+  answerApproval('chat-5', 'tool-1', 'chat');
+  const sessionRule = {
+    type: 'addRules',
+    rules: [{ toolName: 'Bash', ruleContent: 'npm test:*' }],
+    behavior: 'allow',
+    destination: 'session',
+  };
+  expect(await answer).toEqual({ behavior: 'allow', updatedPermissions: [sessionRule] });
+  expect((await chatOf('chat-5'))?.approvals).toEqual([]);
+  expect(onChange).toHaveBeenCalledTimes(3);
+  fakeRun([]);
+  await sendPrompt('/work/app', 'chat-5', false, 'Again', () => {});
+  expect(vi.mocked(query).mock.lastCall?.[0].options?.allowedTools).toEqual(['Bash(npm test:*)']);
+});
+
+it('stops the turn when a permission prompt is denied, without calling it failed', async () => {
+  const { goOn } = fakeRun(failed('Interrupted'));
+  await sendPrompt('/work/app', 'chat-6', false, 'Run the tests', () => {});
+  const answer = askToTest();
+  answerApproval('chat-6', 'tool-1', 'deny');
+  expect(await answer).toEqual({ behavior: 'deny', message: 'Denied in hangar18', interrupt: true });
+  goOn();
+  await ended();
+  expect(await errorOf('chat-6')).toBe('');
 });

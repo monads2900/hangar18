@@ -17,4 +17,4 @@ npm run check    # lint, typecheck, tests
 npm run build && npm start   # production build on http://127.0.0.1:4180
 ```
 
-See `ROADMAP.md` for the plan and `CLAUDE.md` for conventions.
+See `CHANGELOG.md` for what it does and `CLAUDE.md` for conventions.

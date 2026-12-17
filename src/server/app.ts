@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
-import { isRunning, listChats, readChat, saveAttachment, sendPrompt, stopChat } from '../core/chats.js';
+import { answerApproval, isRunning, listChats, readChat, saveAttachment, sendPrompt, stopChat } from '../core/chats.js';
 import { splitItems } from '../core/markdown.js';
 import {
   changeItems,
@@ -17,7 +17,7 @@ import {
   saveMedia,
   writeServedFile,
 } from '../core/projects.js';
-import type { HealthResponse, Item } from '../shared/api.js';
+import type { Choice, HealthResponse, Item } from '../shared/api.js';
 import type { Change, Changes } from './watcher.js';
 
 /** The built web app sits next to the built server: dist/web. */
@@ -126,6 +126,13 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
     if (isRunning(id)) return c.json({ error: 'This chat is still running' }, 409);
     const { prompt } = await c.req.json<{ prompt: string }>();
     await sendPrompt((await projectPath(name)) as string, id, false, prompt, chatsChanged(name));
+    return c.body(null, 204);
+  });
+
+  app.post('/api/projects/:name/chats/:id/approvals/:approval', async (c) => {
+    const { id, approval } = c.req.param();
+    const { choice } = await c.req.json<{ choice: Choice }>();
+    answerApproval(id, approval, choice);
     return c.body(null, 204);
   });
 

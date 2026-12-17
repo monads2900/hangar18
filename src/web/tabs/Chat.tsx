@@ -1,11 +1,26 @@
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
-import type { ChatRow, ChatSummary } from '../../shared/api.js';
+import type { Approval, ChatRow, ChatSummary, Choice } from '../../shared/api.js';
 import { post, useLive } from '../live.js';
 import { ChatText } from '../Markdown.js';
 import { timeAgo, whenGroup } from '../timeAgo.js';
 import { Composer } from './Composer.js';
 
 type Tool = Extract<ChatRow, { type: 'tool' }>;
+
+/** A tool call's details: command output or a file's contents, or a diff with its added and removed lines in color. */
+const Details = ({ text, diff }: { text: string; diff: boolean }) => (
+  <pre className="tool-details">
+    {diff
+      ? text.split('\n').map((line, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the lines of one diff never move.
+          <span key={i} className={line[0] === '+' ? 'add' : line[0] === '-' ? 'del' : ''}>
+            {line}
+            {'\n'}
+          </span>
+        ))
+      : text}
+  </pre>
+);
 
 /** A tool call as one line, "Edit app/models/invoice.py +42 −3", that opens to show its details. */
 const ToolRow = ({ row }: { row: Tool }) => (
@@ -31,19 +46,7 @@ const ToolRow = ({ row }: { row: Tool }) => (
         {row.error ? 'failed' : row.note || '✓'}
       </span>
     </summary>
-    {row.details && (
-      <pre className="tool-details">
-        {row.diff
-          ? row.details.split('\n').map((line, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the lines of one diff never move.
-              <span key={i} className={line[0] === '+' ? 'add' : line[0] === '-' ? 'del' : ''}>
-                {line}
-                {'\n'}
-              </span>
-            ))
-          : row.details}
-      </pre>
-    )}
+    {row.details && <Details text={row.details} diff={row.diff} />}
   </details>
 );
 
@@ -237,17 +240,28 @@ const CHATS_ICON = ['M8 9h8M8 13h5', 'M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-
 const PLUS_ICON = ['M12 5v14M5 12h14'];
 const CLOSE_ICON = ['M6 6l12 12M18 6L6 18'];
 
-/** Where a chat is: running, failed and why, or when it was last active. */
+/** Where a chat is: waiting for approval, running, failed and why, or when it was last active. */
 const Status = ({ chat }: { chat: ChatSummary }) => {
+  if (chat.approvals.length) return <span className="chat-status waiting">Waiting for your approval</span>;
   if (chat.running) return <span className="chat-status running">Running…</span>;
   if (chat.error) return <span className="chat-status failed">Failed: {chat.error}</span>;
   return <span className="muted">Last active {timeAgo(chat.lastModified, Date.now())}</span>;
 };
 
-type HeadProps = { project: string; title: string; status: ReactNode; resume: ReactNode; openList: () => void };
+type HeadProps = {
+  project: string;
+  title: string;
+  status: ReactNode;
+  resume: ReactNode;
+  waiting: number;
+  openList: () => void;
+};
 
-/** The title row; on a phone the chat bar, with the chat list and New chat buttons in the column on the right. */
-const ChatHead = ({ project, title, status, resume, openList }: HeadProps) => (
+/**
+ * The title row; on a phone the chat bar, with the chat list and New chat buttons in the column on the right, and on
+ * New chat the number of chats waiting for approval.
+ */
+const ChatHead = ({ project, title, status, resume, waiting, openList }: HeadProps) => (
   <div className="chat-head">
     <div className="chat-head-title">
       <h2>{title}</h2>
@@ -260,15 +274,48 @@ const ChatHead = ({ project, title, status, resume, openList }: HeadProps) => (
       </button>
       <a href={`#/${encodeURIComponent(project)}/chat/new`} className="chat-list-button accent" aria-label="New chat">
         {icon(PLUS_ICON)}
+        {waiting > 0 && (
+          <span className="chat-count" title={`${waiting} waiting for approval`}>
+            {waiting}
+          </span>
+        )}
       </a>
     </div>
   </div>
 );
 
-type ConversationProps = { project: string; base: string; chat: ChatSummary; openList: () => void };
+/** A permission prompt in the chat: what Claude wants to do, and Allow once, Allow for this chat or Deny. */
+const ApprovalCard = ({ url, approval }: { url: string; approval: Approval }) => {
+  const answer = (choice: Choice) => post(`${url}/${approval.id}`, { choice });
+  return (
+    <div role="alert" className="approval">
+      <div className="approval-title">{approval.title}</div>
+      {approval.details ? (
+        <Details text={approval.details} diff={approval.diff} />
+      ) : (
+        <pre className="tool-details">{approval.target}</pre>
+      )}
+      <div className="actions">
+        <button type="button" className="button accent" onClick={() => answer('once')}>
+          Allow once
+        </button>
+        {approval.forChat && (
+          <button type="button" className="button" onClick={() => answer('chat')}>
+            Allow for this chat
+          </button>
+        )}
+        <button type="button" className="button plain deny" onClick={() => answer('deny')}>
+          Deny
+        </button>
+      </div>
+    </div>
+  );
+};
+
+type ConversationProps = { project: string; base: string; chat: ChatSummary; waiting: number; openList: () => void };
 
 /** One chat: its title, the resume command, the conversation with the jump pill beside it, and the prompt. */
-const Conversation = ({ project, base, chat, openList }: ConversationProps) => {
+const Conversation = ({ project, base, chat, waiting, openList }: ConversationProps) => {
   const rows = useLive<ChatRow[]>(`${base}/${chat.id}`);
   const box = useRef<HTMLDivElement>(null);
 
@@ -279,6 +326,7 @@ const Conversation = ({ project, base, chat, openList }: ConversationProps) => {
         title={chat.title}
         status={<Status chat={chat} />}
         resume={<Resume id={chat.id} />}
+        waiting={waiting}
         openList={openList}
       />
       <div className="chat-pane">
@@ -295,8 +343,11 @@ const Conversation = ({ project, base, chat, openList }: ConversationProps) => {
               );
             return <ChatText key={key} source={row.text} />;
           })}
+          {chat.approvals.slice(0, 1).map((approval) => (
+            <ApprovalCard key={approval.id} url={`${base}/${chat.id}/approvals`} approval={approval} />
+          ))}
         </div>
-        <Jump box={box} rows={rows?.length ?? 0} />
+        <Jump box={box} rows={(rows?.length ?? 0) + chat.approvals.length} />
       </div>
       <Composer
         running={chat.running}
@@ -310,13 +361,16 @@ const Conversation = ({ project, base, chat, openList }: ConversationProps) => {
 };
 
 /** A chat not started yet: the first prompt starts Claude Code in the project's folder, and opens the chat. */
-const NewChat = ({ project, base, openList }: { project: string; base: string; openList: () => void }) => (
+type NewChatProps = { project: string; base: string; waiting: number; openList: () => void };
+
+const NewChat = ({ project, base, waiting, openList }: NewChatProps) => (
   <section className="chat">
     <ChatHead
       project={project}
       title="New chat"
       status={<span className="muted">Claude Code in this project's folder</span>}
       resume={null}
+      waiting={waiting}
       openList={openList}
     />
     <div className="chat-pane" />
@@ -331,7 +385,11 @@ const NewChat = ({ project, base, openList }: { project: string; base: string; o
   </section>
 );
 
-const GROUPS = ['Today', 'This week', 'Earlier'];
+const GROUPS = ['Waiting for you', 'Today', 'This week', 'Earlier'];
+
+/** A chat's group in the list: waiting for approval first, then by when it was last active. */
+const groupOf = (chat: ChatSummary, now: number) =>
+  chat.approvals.length ? 'Waiting for you' : whenGroup(chat.lastModified, now);
 
 /**
  * The project's Claude Code sessions, last active first, and the open one; the newest when none is picked.
@@ -345,9 +403,10 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
   const [query, setQuery] = useState('');
   if (!chats) return null;
   // A chat just started is running before its session file shows up in the list.
-  const started = { id, title: 'New chat', lastModified: Date.now(), running: true, error: '' };
+  const started = { id, title: 'New chat', lastModified: Date.now(), running: true, error: '', approvals: [] };
   const chat = id === 'new' ? undefined : id ? (chats.find((c) => c.id === id) ?? started) : chats[0];
   const now = Date.now();
+  const waiting = chats.filter((c) => c.approvals.length).length;
   const shown = chats.filter((c) => c.title.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
@@ -384,7 +443,7 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
         />
         <nav aria-label="Chats">
           {GROUPS.map((group) => {
-            const items = shown.filter((c) => whenGroup(c.lastModified, now) === group);
+            const items = shown.filter((c) => groupOf(c, now) === group);
             return (
               items.length > 0 && (
                 <section key={group}>
@@ -393,11 +452,15 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
                     <a
                       key={c.id}
                       href={`#/${encodeURIComponent(project)}/chat/${c.id}`}
-                      className={c.id === chat?.id ? 'active' : ''}
+                      className={[c.id === chat?.id && 'active', c.approvals.length && 'waiting']
+                        .filter(Boolean)
+                        .join(' ')}
                       onClick={() => setOpen(false)}
                     >
                       <span className="chat-title">{c.title}</span>
-                      <span className="muted">{timeAgo(c.lastModified, now)}</span>
+                      <span className="muted">
+                        {c.approvals.length ? 'Waiting for approval' : timeAgo(c.lastModified, now)}
+                      </span>
                     </a>
                   ))}
                 </section>
@@ -411,9 +474,16 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
         </nav>
       </aside>
       {chat ? (
-        <Conversation key={chat.id} project={project} base={base} chat={chat} openList={() => setOpen(true)} />
+        <Conversation
+          key={chat.id}
+          project={project}
+          base={base}
+          chat={chat}
+          waiting={waiting}
+          openList={() => setOpen(true)}
+        />
       ) : (
-        <NewChat project={project} base={base} openList={() => setOpen(true)} />
+        <NewChat project={project} base={base} waiting={waiting} openList={() => setOpen(true)} />
       )}
     </div>
   );

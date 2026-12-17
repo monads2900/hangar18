@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17: Added permission prompts to chats
+- When Claude Code needs permission in a chat run from hangar18, the chat shows what it wants to do, with the command or the diff, and waits
+- Allow once, Allow for this chat or Deny; Deny stops the turn, as Esc does in a terminal
+- Allow for this chat uses the rules Claude Code suggests, keeps them for the next prompts in that chat and never writes them to a settings file
+- A chat that waits says Waiting for your approval, and comes first in the chat list with an orange dot
+- On phones the New chat button shows how many chats are waiting
+- Prompts and what was allowed are kept in memory, so a restart of hangar18 forgets them
+- The roadmap is finished and removed; what is left moved to the features list
+
+
+
 ## 2026-12-17: Chats can be started and continued from hangar18
 - Phase 11 of the roadmap: a message box below each chat sends the next prompt as plain text
 - New chat starts Claude Code in the project's folder and opens the chat; with no chats yet, the Chat tab opens a new one

@@ -1375,6 +1375,7 @@ body {
 
 /* Square icon buttons: all chats, New chat (accent) and closing the list. */
 .chat-list-button {
+  position: relative;
   width: 32px;
   height: 32px;
   flex: none;
@@ -1397,6 +1398,72 @@ body {
 
 .chat-status {
   font-size: 11px;
+}
+
+.chat-status.waiting {
+  color: #f5ad78;
+}
+
+/* The number of chats waiting for approval, on the corner of the New chat button. */
+.chat-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--warning);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* A chat waiting for approval: highlighted in the list, with an orange dot before its title. */
+.chat-list nav a.waiting {
+  background: rgba(128, 136, 255, 0.1);
+}
+
+.chat-list nav a.waiting .chat-title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  vertical-align: middle;
+}
+
+.chat-list nav a.waiting .muted {
+  color: #f5ad78;
+}
+
+/* A permission prompt at the end of the chat: what Claude wants to do, and the answers. */
+.approval {
+  padding: 12px;
+  border: 1px solid rgba(245, 158, 91, 0.4);
+  border-radius: 8px;
+  background: rgba(245, 158, 91, 0.07);
+}
+
+.approval-title {
+  margin-bottom: 8px;
+  color: #f5ad78;
+  font-size: var(--size-12);
+  font-weight: 600;
+}
+
+.approval .tool-details {
+  margin-bottom: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+}
+
+.approval .deny {
+  color: #f5a3a3;
 }
 
 .chat-status.running {
