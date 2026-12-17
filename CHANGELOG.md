@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17: Updated the design for phones
+- On phones the project header and its tabs are pinned at the top, and smaller
+- All text on phones is one step smaller than on desktop, with 11 px as the smallest size
+- The Chat tab fills the screen on phones too, with a chat bar at the top that stays while the chat scrolls
+- The chat bar has a button at the top left that opens the chat list as a full page
+- The phone chat list has a search that filters as you type, and groups the chats as Today, This week and Earlier
+- The active tab scrolls into view when the tabs are wider than the screen
+- The caret in the closed project menu sits in the middle of the bar
+- The design files in scraps are replaced with the latest version
+
+
+
 ## 2026-12-16: Added the Chat tab, read only
 - Phase 10 of the roadmap: the Chat tab lists the project's Claude Code sessions, last active first
 - Opening a chat shows the conversation: your messages as bubbles, Claude's text as markdown, and each tool call as one line that opens to show the diff, command output or result

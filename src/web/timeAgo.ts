@@ -17,4 +17,10 @@ const timeAgo = (then: number, now: number) => {
   return count(Math.floor(ago / MONTH), 'month');
 };
 
-export { timeAgo };
+/** The group a chat goes in on the phone chat list: today since midnight, this week within 7 days, or earlier. */
+const whenGroup = (then: number, now: number) => {
+  if (then >= new Date(now).setHours(0, 0, 0, 0)) return 'Today';
+  return now - then < WEEK ? 'This week' : 'Earlier';
+};
+
+export { timeAgo, whenGroup };

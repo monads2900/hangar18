@@ -16,7 +16,27 @@
   --success: #7ee2a4;
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Text sizes, named by their desktop size; phones take them one step smaller below. 11px never changes. */
+  --size-16: 16px;
+  --size-15: 15px;
+  --size-14: 14px;
+  --size-13-5: 13.5px;
+  --size-12-5: 12.5px;
+  --size-12: 12px;
+  --size-11-5: 11.5px;
   color-scheme: dark;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --size-16: 15px;
+    --size-15: 14px;
+    --size-14: 13px;
+    --size-13-5: 12.5px;
+    --size-12-5: 12px;
+    --size-12: 11.5px;
+    --size-11-5: 11px;
+  }
 }
 
 *,
@@ -32,7 +52,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--size-14);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -117,7 +137,7 @@ body {
 .rail-name {
   display: inline-flex;
   align-items: center;
-  font-size: 15px;
+  font-size: var(--size-15);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-strong);
@@ -133,7 +153,9 @@ body {
   text-orientation: mixed;
 }
 
+/* The caret's button lies on the right edge, so the closed bar, 39px inside its border, centres it. */
 .rail-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -147,8 +169,11 @@ body {
 }
 
 .rail-handle {
-  flex: none;
-  width: 40px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 39px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -205,6 +230,7 @@ body {
   flex: 1;
   min-width: 0;
   overflow: hidden auto;
+  margin-right: 39px;
   padding: 2px 6px 8px;
 }
 
@@ -351,7 +377,7 @@ body {
 
 .intro {
   margin: 0 0 14px;
-  font-size: 12px;
+  font-size: var(--size-12);
   line-height: 1.6;
   color: #9d9daf;
 }
@@ -392,7 +418,7 @@ body {
   background: transparent;
   color: #9d9daf;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--size-12);
   font-weight: 500;
   cursor: pointer;
 }
@@ -415,7 +441,7 @@ body {
 .entry h2,
 .timeline h2 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: var(--size-14);
   font-weight: 600;
   color: var(--text-strong);
 }
@@ -491,7 +517,7 @@ body {
   background: transparent;
   color: #9d9daf;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--size-12);
   cursor: pointer;
 }
 
@@ -525,7 +551,7 @@ body {
   background: var(--bg);
   color: var(--text-strong);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--size-14);
   font-weight: 600;
 }
 
@@ -608,7 +634,7 @@ body {
   background: var(--panel);
   color: #d6d6e0;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--size-12-5);
   line-height: 1.75;
   resize: vertical;
   outline: none;
@@ -627,21 +653,21 @@ body {
 .md h1,
 .md h2 {
   margin: 0 0 10px;
-  font-size: 16px;
+  font-size: var(--size-16);
   font-weight: 600;
   color: var(--text-strong);
 }
 
 .md h3 {
   margin: 14px 0 6px;
-  font-size: 13.5px;
+  font-size: var(--size-13-5);
   font-weight: 600;
   color: #ececf3;
 }
 
 .md h4 {
   margin: 12px 0 4px;
-  font-size: 12.5px;
+  font-size: var(--size-12-5);
   font-weight: 600;
   color: #d6d6e0;
 }
@@ -681,14 +707,14 @@ body {
   background: #0c0c11;
   color: #d6d6e0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--size-12);
   line-height: 1.6;
 }
 
 .md table {
   margin: 0 0 8px;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: var(--size-12-5);
 }
 
 .md th,
@@ -812,7 +838,7 @@ body {
 
 .media-title {
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: var(--size-11-5);
   font-weight: 500;
   color: #ececf3;
   text-overflow: ellipsis;
@@ -959,13 +985,13 @@ body {
 
 .media-row .media-title {
   flex: 1;
-  font-size: 12px;
+  font-size: var(--size-12);
 }
 
 .media-row .media-when {
   flex: none;
   width: 96px;
-  font-size: 12px;
+  font-size: var(--size-12);
   text-align: right;
 }
 
@@ -1079,7 +1105,7 @@ body {
 
 .chat-head h2 {
   margin: 0 0 3px;
-  font-size: 15px;
+  font-size: var(--size-15);
   font-weight: 600;
   color: var(--text-strong);
 }
@@ -1130,7 +1156,7 @@ body {
   gap: 8px;
   min-height: 34px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--size-12);
   color: var(--text-body);
   list-style: none;
   cursor: pointer;
@@ -1188,7 +1214,7 @@ body {
   background: #0c0c11;
   color: #d6d6e0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--size-11-5);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1208,7 +1234,7 @@ body {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--size-11-5);
 }
 
 .md blockquote {
@@ -1218,46 +1244,242 @@ body {
   color: #9d9daf;
 }
 
-/* A wide window: the Chat tab fills it below the header; the chat list and the chat each scroll on their own. */
-@media (min-width: 760px) {
-  .page.fill {
-    height: 100dvh;
+/* The Chat tab fills the window below the header; the chat list and the chat each scroll on their own. */
+.page.fill {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page.fill .content {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+.page.fill .chat-layout {
+  height: 100%;
+  flex-wrap: nowrap;
+}
+
+.page.fill .chat-list,
+.page.fill .chat {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.page.fill .chat {
+  padding: 0 4px 24px 0;
+}
+
+.page.fill .chat > * {
+  flex-shrink: 0;
+}
+
+/* The title and resume command stay at the top while the chat scrolls. */
+.page.fill .chat-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.chat-list section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Only phones have the chat list button, the list's own head, the search and the groups. */
+.chat-list-button,
+.chat-list-head,
+.chat-search,
+.chat-group {
+  display: none;
+}
+
+/* Phones: a chat bar at the top of the chat with the list button, and the list as a full page over everything. */
+@media (max-width: 759px) {
+  .chat-list {
+    display: none;
+  }
+
+  .page.fill .chat-list.open {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
     display: flex;
     flex-direction: column;
+    max-width: none;
+    background: var(--bg);
+  }
+
+  .chat-list-button {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #d6d6e0;
+    cursor: pointer;
+  }
+
+  .chat-list-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .chat-list-head h2 {
+    margin: 0;
+    font-size: var(--size-15);
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .chat-list-head .muted {
+    font-weight: 400;
+  }
+
+  .chat-search {
+    display: block;
+    flex: none;
+    width: calc(100% - 24px);
+    height: 40px;
+    margin: 10px 12px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .chat-search::placeholder {
+    color: #7d7d8e;
+  }
+
+  .chat-list nav {
+    margin-top: 0;
+    padding: 0 8px 16px;
+  }
+
+  .chat-group {
+    display: block;
+    margin: 0;
+    padding: 14px 8px 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .chat-none {
+    margin: 32px 8px;
+    text-align: center;
+  }
+
+  .chat-list-label,
+  .chat-list .intro,
+  .chat-head .resume {
+    display: none;
   }
 
   .page.fill .content {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    padding-bottom: 0;
-  }
-
-  .page.fill .chat-layout {
-    height: 100%;
-    flex-wrap: nowrap;
-  }
-
-  .page.fill .chat-list,
-  .page.fill .chat {
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    padding: 0 0 0 14px;
   }
 
   .page.fill .chat {
-    padding: 0 4px 24px 0;
+    padding: 0 14px 24px 0;
   }
 
-  .page.fill .chat > * {
-    flex-shrink: 0;
-  }
-
-  /* The title and resume command stay at the top while the chat scrolls. */
   .page.fill .chat-head {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .chat-head-title {
+    min-width: 0;
+  }
+
+  .chat-head h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Phones: the header is pinned at the top and smaller, and the page has less padding. */
+@media (max-width: 600px) {
+  .header {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 10;
     background: var(--bg);
+  }
+
+  .header-inner {
+    padding: 0 8px 0 12px;
+  }
+
+  .header-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+    height: 44px;
+  }
+
+  .header h1 {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-links {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .header-links .button {
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .header-links .mono {
+    display: none;
+  }
+
+  .tabs {
+    margin: 0 -2px;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .content {
+    padding: 16px 14px 24px;
   }
 }
