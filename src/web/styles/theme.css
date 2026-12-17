@@ -1051,7 +1051,7 @@ body {
   margin-top: 8px;
 }
 
-.chat-list a {
+.chat-list nav a {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1064,11 +1064,11 @@ body {
   text-decoration: none;
 }
 
-.chat-list a:hover {
+.chat-list nav a:hover {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.chat-list a.active {
+.chat-list nav a.active {
   background: rgba(128, 136, 255, 0.14);
   color: var(--text-strong);
   font-weight: 600;
@@ -1373,15 +1373,26 @@ body {
   text-transform: uppercase;
 }
 
-.chat-list-head .button {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: var(--size-12);
+/* Square icon buttons: all chats, New chat (accent) and closing the list. */
+.chat-list-button {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d6d6e0;
+  cursor: pointer;
 }
 
-.chat-list-head .button svg {
-  width: 13px;
-  height: 13px;
+.chat-list-button.accent {
+  border-color: var(--button-border);
+  background: var(--button-fill);
+  color: var(--button-text);
 }
 
 .chat-status {
@@ -1536,7 +1547,10 @@ body {
     gap: 6px;
   }
 
-  .chat-list-close,
+  .chat-list-close {
+    display: inline-flex;
+  }
+
   .chat-list-project {
     display: inline;
   }
@@ -1544,22 +1558,7 @@ body {
   .chat-list-button {
     width: 40px;
     height: 40px;
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 1px solid var(--border);
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    color: #d6d6e0;
-    cursor: pointer;
-  }
-
-  .chat-list-button.accent {
-    border-color: var(--button-border);
-    background: var(--button-fill);
-    color: var(--button-text);
   }
 
   .chat-list-head {
@@ -1576,10 +1575,6 @@ body {
     font-size: var(--size-15);
     letter-spacing: 0;
     text-transform: none;
-  }
-
-  .chat-list-head .button {
-    min-height: 40px;
   }
 
   .chat-list-head .muted {

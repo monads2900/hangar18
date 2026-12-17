@@ -367,11 +367,11 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
           </h2>
           <a
             href={`#/${encodeURIComponent(project)}/chat/new`}
-            className="button accent"
+            className="chat-list-button accent"
+            aria-label="New chat"
             onClick={() => setOpen(false)}
           >
             {icon(PLUS_ICON)}
-            New chat
           </a>
         </div>
         <input
