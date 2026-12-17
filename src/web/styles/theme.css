@@ -1025,24 +1025,29 @@ body {
   }
 }
 
-/* Chat */
+/* Chat: fills the window below the header; the chat list and the conversation each scroll on their own. */
 .chat-layout {
+  height: 100%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
   gap: 20px;
 }
 
 .chat-list {
-  flex: 1 1 240px;
-  max-width: 280px;
-  min-width: 0;
+  flex: none;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
 }
 
 .chat-list nav {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding-bottom: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-top: 8px;
 }
 
@@ -1086,14 +1091,17 @@ body {
 }
 
 .chat {
-  flex: 999 1 520px;
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
+/* The title row, and the conversation below it, leave a column on the right for the jump pill. */
 .chat-head {
+  flex: none;
+  margin-right: 52px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1131,8 +1139,31 @@ body {
   user-select: all;
 }
 
+.chat-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.chat-scroll {
+  position: absolute;
+  inset: 0 52px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 10px 20px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-scroll > * {
+  flex-shrink: 0;
+}
+
+/* scroll-margin-top is MARGIN in Chat.tsx. */
 .bubble {
   align-self: flex-end;
+  scroll-margin-top: 12px;
   max-width: 78%;
   padding: 10px 13px;
   border: 1px solid rgba(128, 136, 255, 0.28);
@@ -1244,7 +1275,6 @@ body {
   color: #9d9daf;
 }
 
-/* The Chat tab fills the window below the header; the chat list and the chat each scroll on their own. */
 .page.fill {
   height: 100dvh;
   display: flex;
@@ -1255,35 +1285,67 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
+  max-width: 1160px;
   padding-bottom: 0;
 }
 
-.page.fill .chat-layout {
-  height: 100%;
-  flex-wrap: nowrap;
+/* The jump pill: top, previous prompt, the count, next prompt and latest. */
+.jump {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
 }
 
-.page.fill .chat-list,
-.page.fill .chat {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.jump-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #1d1d27;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-.page.fill .chat {
-  padding: 0 4px 24px 0;
+.jump-button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-body);
+  cursor: pointer;
 }
 
-.page.fill .chat > * {
-  flex-shrink: 0;
+.jump-button:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 
-/* The title and resume command stay at the top while the chat scrolls. */
-.page.fill .chat-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--bg);
+.jump-count {
+  padding: 2px 0;
+  color: #9d9daf;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.jump-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.jump-mini {
+  display: none;
 }
 
 .chat-list section {
@@ -1401,20 +1463,47 @@ body {
     padding: 0 0 0 14px;
   }
 
-  .page.fill .chat {
-    padding: 0 14px 24px 0;
-  }
-
-  .page.fill .chat-head {
+  /* The chat bar: the title on the left, and the chat list button in the column on the right. */
+  .chat-head {
     flex-wrap: nowrap;
     gap: 10px;
     margin: 0;
-    padding: 6px 0;
+    padding: 6px 8px 6px 0;
     border-bottom-color: rgba(255, 255, 255, 0.06);
   }
 
   .chat-head-title {
+    flex: 1;
     min-width: 0;
+  }
+
+  .chat-scroll {
+    inset: 0;
+    padding: 2px 58px 14px 0;
+  }
+
+  .jump {
+    right: 8px;
+  }
+
+  .jump-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* At the end of the chat the pill is one round button that jumps to the last prompt. */
+  .jump.at-end .jump-pill {
+    display: none;
+  }
+
+  .jump.at-end .jump-mini {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    background: #1d1d27;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   }
 
   .chat-head h2 {
@@ -1424,8 +1513,82 @@ body {
   }
 }
 
-/* Phones: the header is pinned at the top and smaller, and the page has less padding. */
+/* Only phones have the header's menu button and the project menu's close button and label. */
+.header-menu,
+.rail-close,
+.rail-label {
+  display: none;
+}
+
+/*
+ * Phones: the header is pinned at the top and smaller, and the page has less padding. There is no project bar: the
+ * project menu is a full page, opened from the header's menu button.
+ */
 @media (max-width: 600px) {
+  .rail-space {
+    width: 0;
+  }
+
+  .rail:not(.open) {
+    display: none;
+  }
+
+  .rail.open {
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .rail-top {
+    margin: 0;
+    padding-right: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rail-name {
+    flex: 1;
+  }
+
+  .rail-close,
+  .header-menu {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #d6d6e0;
+    cursor: pointer;
+  }
+
+  .rail-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rail-label {
+    display: block;
+    padding: 14px 14px 6px;
+  }
+
+  .rail-handle {
+    display: none;
+  }
+
+  .rail-list {
+    margin-right: 0;
+    padding: 0;
+  }
+
+  .rail .item {
+    height: 52px;
+    margin: 0;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0;
+  }
+
   .header {
     position: sticky;
     top: 0;
@@ -1434,16 +1597,22 @@ body {
   }
 
   .header-inner {
-    padding: 0 8px 0 12px;
+    padding: 0 8px 0 2px;
   }
 
   .header-top {
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: 2px;
     height: 44px;
   }
 
+  .header-menu {
+    width: 40px;
+    height: 40px;
+  }
+
   .header h1 {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     font-size: 13px;

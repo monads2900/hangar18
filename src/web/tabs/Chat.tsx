@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, type RefObject, useEffect, useRef, useState } from 'react';
 import type { ChatRow, ChatSummary } from '../../shared/api.js';
 import { useLive } from '../live.js';
 import { ChatText } from '../Markdown.js';
@@ -64,20 +64,169 @@ const Resume = ({ id }: { id: string }) => {
   );
 };
 
-/** One chat: its title, the resume command and the conversation, scrolled to the end when it opens. */
+/** How far above a prompt the chat stops when it jumps there: the bubble's scroll-margin-top. */
+const MARGIN = 12;
+
+/** The user's own prompts in a chat, top to bottom. */
+const prompts = (box: HTMLElement) => [...box.querySelectorAll<HTMLElement>('.bubble')];
+
+const atBottom = (box: HTMLElement) => box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+
+const toTop = (box: HTMLElement) => box.scrollTo({ top: 0, behavior: 'smooth' });
+
+const toBottom = (box: HTMLElement) => box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+
+/** Scrolls a prompt to the top of the chat and flashes its outline for a second. */
+const show = (prompt: HTMLElement) => {
+  prompt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  prompt.animate([{ borderColor: '#8088ff', boxShadow: '0 0 0 3px rgba(128, 136, 255, 0.35)' }, {}], 1000);
+};
+
+/** The last prompt that starts above the top of the chat. */
+const toPrevious = (box: HTMLElement) => {
+  const prompt = prompts(box).findLast((p) => p.offsetTop < box.scrollTop + MARGIN - 2);
+  if (prompt) show(prompt);
+};
+
+/** The first prompt that starts below the top of the chat; the end of the chat when none can scroll up to the top. */
+const toNext = (box: HTMLElement) => {
+  const prompt = prompts(box).find((p) => p.offsetTop > box.scrollTop + MARGIN + 2);
+  if (prompt && !atBottom(box)) show(prompt);
+  else toBottom(box);
+};
+
+/** Where the chat is scrolled to: at the end or not, and how many of its prompts are at or above the top. */
+const measure = (box: HTMLElement) => {
+  const list = prompts(box);
+  return {
+    end: atBottom(box),
+    passed: list.filter((p) => p.offsetTop <= box.scrollTop + MARGIN + 2).length,
+    total: list.length,
+  };
+};
+
+const JUMPS = [
+  { label: 'Jump to top', keys: 'Alt+Home', go: toTop, icon: 'M6 5h12M12 9v11M7 14l5-5 5 5' },
+  { label: 'Previous prompt', keys: 'Alt+↑', go: toPrevious, icon: 'M6 15l6-6 6 6' },
+  { label: 'Next prompt', keys: 'Alt+↓', go: toNext, icon: 'M6 9l6 6 6-6' },
+  { label: 'Jump to latest', keys: 'Alt+End', go: toBottom, icon: 'M6 19h12M12 15V4M7 10l5 5 5-5' },
+];
+
+const KEYS: Record<string, (box: HTMLElement) => void> = {
+  Home: toTop,
+  ArrowUp: toPrevious,
+  ArrowDown: toNext,
+  End: toBottom,
+};
+
+const Arrow = ({ path }: { path: string }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={path} />
+  </svg>
+);
+
+/**
+ * A pill at the bottom right of the chat to jump to the top, the previous or next prompt, and the latest message,
+ * also with Alt and Home, the arrows or End. A dot on the latest button says new output came in below. The chat
+ * opens at the end and stays there while output comes in. On a phone, at the end it's one round button for the
+ * previous prompt.
+ */
+const Jump = ({ box, rows }: { box: RefObject<HTMLDivElement | null>; rows: number }) => {
+  const [where, setWhere] = useState({ end: true, passed: 0, total: 0 });
+  const [newBelow, setNewBelow] = useState(false);
+  const end = useRef(true);
+  const opened = useRef(false);
+
+  useEffect(() => {
+    const chat = box.current as HTMLDivElement;
+    const onScroll = () => {
+      const now = measure(chat);
+      end.current = now.end;
+      setWhere(now);
+      if (now.end) setNewBelow(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const go = KEYS[e.key];
+      if (!e.altKey || !go) return;
+      e.preventDefault();
+      go(chat);
+    };
+    chat.addEventListener('scroll', onScroll);
+    addEventListener('keydown', onKey);
+    return () => {
+      chat.removeEventListener('scroll', onScroll);
+      removeEventListener('keydown', onKey);
+    };
+  }, [box]);
+
+  useEffect(() => {
+    if (rows === 0) return;
+    const chat = box.current as HTMLDivElement;
+    if (!opened.current || end.current) chat.scrollTop = chat.scrollHeight;
+    else setNewBelow(true);
+    opened.current = true;
+    setWhere(measure(chat));
+  }, [box, rows]);
+
+  const count = where.end ? where.total : where.passed || '–';
+  return (
+    <div className={where.end ? 'jump at-end' : 'jump'}>
+      <div role="toolbar" aria-label="Jump through this chat" aria-orientation="vertical" className="jump-pill">
+        {JUMPS.map(({ label, keys, go, icon }, i) => (
+          <Fragment key={label}>
+            {i === 2 && (
+              <span className="jump-count mono" aria-live="polite">
+                {count} / {where.total}
+              </span>
+            )}
+            <button
+              type="button"
+              className="jump-button"
+              aria-label={label}
+              title={`${label} (${keys})`}
+              onClick={() => go(box.current as HTMLDivElement)}
+            >
+              <Arrow path={icon} />
+              {go === toBottom && newBelow && <span className="jump-dot" />}
+            </button>
+          </Fragment>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="jump-button jump-mini"
+        aria-label="Previous prompt"
+        onClick={() => toPrevious(box.current as HTMLDivElement)}
+      >
+        <Arrow path="M6 15l6-6 6 6" />
+      </button>
+    </div>
+  );
+};
+
+/** One chat: its title, the resume command, and the conversation with the jump pill beside it. */
 const Conversation = ({ base, chat, openList }: { base: string; chat: ChatSummary; openList: () => void }) => {
   const rows = useLive<ChatRow[]>(`${base}/${chat.id}`);
-  const loaded = rows !== undefined;
-  const box = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!loaded) return;
-    const chat = box.current as HTMLElement;
-    chat.scrollTop = chat.scrollHeight;
-  }, [loaded]);
+  const box = useRef<HTMLDivElement>(null);
 
   return (
-    <section ref={box} className="chat">
+    <section className="chat">
       <div className="chat-head">
+        <div className="chat-head-title">
+          <h2>{chat.title}</h2>
+          <span className="muted">Last active {timeAgo(chat.lastModified, Date.now())}</span>
+        </div>
+        <Resume id={chat.id} />
         <button type="button" className="chat-list-button" aria-label="All chats" onClick={openList}>
           <svg
             width="20"
@@ -94,24 +243,24 @@ const Conversation = ({ base, chat, openList }: { base: string; chat: ChatSummar
             <path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" />
           </svg>
         </button>
-        <div className="chat-head-title">
-          <h2>{chat.title}</h2>
-          <span className="muted">Last active {timeAgo(chat.lastModified, Date.now())}</span>
-        </div>
-        <Resume id={chat.id} />
       </div>
-      {rows?.map((row, i) => {
-        // Rows only get added at the end, so their place is a stable key.
-        const key = `${i}-${row.type}`;
-        if (row.type === 'tool') return <ToolRow key={key} row={row} />;
-        if (row.type === 'user')
-          return (
-            <div key={key} className="bubble">
-              <ChatText source={row.text} />
-            </div>
-          );
-        return <ChatText key={key} source={row.text} />;
-      })}
+      <div className="chat-pane">
+        <div ref={box} className="chat-scroll">
+          {rows?.map((row, i) => {
+            // Rows only get added at the end, so their place is a stable key.
+            const key = `${i}-${row.type}`;
+            if (row.type === 'tool') return <ToolRow key={key} row={row} />;
+            if (row.type === 'user')
+              return (
+                <div key={key} className="bubble">
+                  <ChatText source={row.text} />
+                </div>
+              );
+            return <ChatText key={key} source={row.text} />;
+          })}
+        </div>
+        <Jump box={box} rows={rows?.length ?? 0} />
+      </div>
     </section>
   );
 };
@@ -120,8 +269,8 @@ const GROUPS = ['Today', 'This week', 'Earlier'];
 
 /**
  * The project's Claude Code sessions, last active first, and the open one; the newest when none is picked.
- * On a phone the list is a full page, opened from the button at the top left of the chat, with a search and the
- * chats grouped by when they were last active; picking a chat closes it.
+ * The list and the chat scroll on their own. On a phone the list is a full page, opened from the button at the top
+ * right of the chat, with a search and the chats grouped by when they were last active; picking a chat closes it.
  */
 const Chat = ({ project, id }: { project: string; id: string }) => {
   const base = `/api/projects/${encodeURIComponent(project)}/chats`;
@@ -192,10 +341,10 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
             );
           })}
           {shown.length === 0 && query && <p className="muted chat-none">No chats match "{query}".</p>}
+          <p className="intro">
+            These are the Claude Code sessions saved for this project folder. hangar18 stores nothing.
+          </p>
         </nav>
-        <p className="intro">
-          These are the Claude Code sessions saved for this project folder. hangar18 stores nothing.
-        </p>
       </aside>
       {chat ? (
         <Conversation key={chat.id} base={base} chat={chat} openList={() => setOpen(true)} />

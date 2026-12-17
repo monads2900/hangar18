@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-17: Added jumping through a chat and the phone project menu
+- A small pill at the bottom right of a chat jumps to the top, to your previous or next prompt, and to the latest message
+- The pill counts your prompts, and the prompt you jump to flashes for a moment
+- Alt with Home, the up and down arrows or End does the same from the keyboard
+- A dot on the latest button shows that new output came in below while you were reading further up
+- A chat opens at the end and stays there while new output comes in
+- On desktop the chat title row stays put while the conversation scrolls, and the chat list scrolls on its own
+- On phones a column on the right of the chat holds the chat list button and the jump pill, which is one round button at the end of the chat
+- On phones the project bar on the left is gone: a menu button in the header opens the projects as a full page
+- The design files in scraps are replaced with the latest version
+
+
+
 ## 2026-12-17: Updated the design for phones
 - On phones the project header and its tabs are pinned at the top, and smaller
 - All text on phones is one step smaller than on desktop, with 11 px as the smallest size

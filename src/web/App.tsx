@@ -58,6 +58,11 @@ const Tab = ({ project, tab, id }: { project: string; tab: string; id: string })
 const App = () => {
   const projects = useLive<ProjectSummary[]>('/api/projects');
   const { name, tab, id } = useRoute();
+  // The project menu is pinned open on the home page.
+  const [menu, setMenu] = useState(!name);
+  useEffect(() => {
+    if (!name) setMenu(true);
+  }, [name]);
   if (!projects) return null;
 
   // Home shows the last edited project with the menu open.
@@ -66,11 +71,10 @@ const App = () => {
 
   return (
     <div className="layout">
-      {/* Going home opens the menu again. */}
-      <ProjectRail key={name ? 'project' : 'home'} projects={projects} active={project.name} pinned={!name} />
+      <ProjectRail projects={projects} active={project.name} pinned={menu} setPinned={setMenu} />
       {/* The Chat tab fills the window, so the chat list and the chat scroll on their own. */}
       <div className={tab === 'chat' ? 'page fill' : 'page'}>
-        <ProjectHeader project={project} tab={tab || 'overview'} />
+        <ProjectHeader project={project} tab={tab || 'overview'} openMenu={() => setMenu(true)} />
         <main className={WIDE_TABS.includes(tab) ? 'content' : 'content narrow'}>
           <Tab key={project.name} project={project.name} tab={tab} id={id} />
         </main>
