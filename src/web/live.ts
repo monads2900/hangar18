@@ -28,4 +28,15 @@ const useLive = <T>(url: string) => {
 const send = (method: string, url: string, body: object) =>
   fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
 
-export { send, useLive };
+/** Posts JSON to the API and gives the answer; an error answer throws with its message. */
+const post = async (url: string, body: object) => {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(((await res.json()) as { error: string }).error);
+  return res;
+};
+
+export { post, send, useLive };

@@ -26,8 +26,11 @@ const MEDIA_TYPES: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-/** A Claude Code session in a project's folder. */
-type ChatSummary = { id: string; title: string; lastModified: number };
+/**
+ * A Claude Code session in a project's folder; `running` while hangar18 runs it, `error` why its last run there
+ * failed (empty if it didn't).
+ */
+type ChatSummary = { id: string; title: string; lastModified: number; running: boolean; error: string };
 
 /**
  * One row of a chat: what the user wrote, Claude's text, or a tool call as one line (`verb`, `target`, `note`:

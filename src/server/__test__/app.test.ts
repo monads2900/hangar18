@@ -171,3 +171,10 @@ it('serves index.html for client-side routes', async () => {
   const res = await app.request('/projects/invoicer');
   expect(await res.text()).toContain('<title>Hangar 18</title>');
 });
+
+it('saves a file attached to a prompt in its own folder under ~/.hangar18/attachments', async () => {
+  const res = await app.request('/api/attachments?name=notes.txt', { method: 'POST', body: 'Hello' });
+  const { path } = (await res.json()) as { path: string };
+  expect(path).toMatch(new RegExp(`^${join(root, '.hangar18', 'attachments')}/[\\w-]+/notes\\.txt$`));
+  expect(readFileSync(path, 'utf8')).toBe('Hello');
+});

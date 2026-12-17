@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-17: Chats can be started and continued from hangar18
+- Phase 11 of the roadmap: a message box below each chat sends the next prompt as plain text
+- New chat starts Claude Code in the project's folder and opens the chat; with no chats yet, the Chat tab opens a new one
+- Runs use the Claude Code installed on the machine with its own login and settings, the same as over SSH
+- A run keeps going when the browser closes, and its messages show up live
+- While a chat runs it says Running, the Send button turns into Stop, and nothing else can be sent to it
+- When a run fails, the chat says why, such as when Claude Code is not signed in
+- Files can be pasted, dropped on the message box or picked with the paperclip; they are saved in ~/.hangar18/attachments and the prompt lists their paths, so Claude reads them like a file path given in a terminal
+- Enter sends on a computer and Shift+Enter makes a new line; on phones Enter makes a new line
+- Until approval prompts are added, anything Claude would ask permission for is denied, as with claude -p
+- A restart of hangar18 stops the runs it was doing
+
+
+
 ## 2026-12-17: Added jumping through a chat and the phone project menu
 - A small pill at the bottom right of a chat jumps to the top, to your previous or next prompt, and to the latest message
 - The pill counts your prompts, and the prompt you jump to flashes for a moment

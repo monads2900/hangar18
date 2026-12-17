@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
-import { listChats, readChat } from '../core/chats.js';
+import { isRunning, listChats, readChat, saveAttachment, sendPrompt, stopChat } from '../core/chats.js';
 import { splitItems } from '../core/markdown.js';
 import {
   changeItems,
@@ -102,6 +103,37 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
     return c.json(await readChat((await projectPath(name)) as string, id));
   });
 
+  // A run's start and end change the chat list, beyond what the session files show.
+  const chatsChanged = (project: string) => () => changes.emit('change', { type: 'file', project, file: 'chats' });
+
+  // A file for a prompt: the raw body, its name in the query (`?name=report.pdf`); answers with where it is saved.
+  app.post('/api/attachments', async (c) =>
+    c.json({ path: await saveAttachment(c.req.query('name') as string, new Uint8Array(await c.req.arrayBuffer())) }),
+  );
+
+  // A new chat: answers with its id once Claude Code has started.
+  app.post('/api/projects/:name/chats', async (c) => {
+    const name = c.req.param('name');
+    const { prompt } = await c.req.json<{ prompt: string }>();
+    const id = randomUUID();
+    await sendPrompt((await projectPath(name)) as string, id, true, prompt, chatsChanged(name));
+    return c.json({ id });
+  });
+
+  // The next prompt in a chat; one run at a time.
+  app.post('/api/projects/:name/chats/:id', async (c) => {
+    const { name, id } = c.req.param();
+    if (isRunning(id)) return c.json({ error: 'This chat is still running' }, 409);
+    const { prompt } = await c.req.json<{ prompt: string }>();
+    await sendPrompt((await projectPath(name)) as string, id, false, prompt, chatsChanged(name));
+    return c.body(null, 204);
+  });
+
+  app.post('/api/projects/:name/chats/:id/stop', async (c) => {
+    await stopChat(c.req.param('id'));
+    return c.body(null, 204);
+  });
+
   // Server-sent events: one message per file change, until the browser disconnects.
   app.get('/api/events', (c) =>
     streamSSE(c, async (stream) => {
@@ -113,6 +145,8 @@ const createApp = (version: string, webRoot: string, changes: Changes) => {
   );
 
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
+  // Errors go to the browser as they are, such as Claude Code failing to start.
+  app.onError((error, c) => c.json({ error: error.message }, 500));
 
   app.use('/*', serveStatic({ root: webRoot }));
   // Single-page app: every other path gets index.html.

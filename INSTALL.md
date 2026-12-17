@@ -8,6 +8,9 @@ macOS and Linux are supported; on Windows, tell the user it is not supported yet
 ## Install
 
 1. **Node:** `node -v` must be 22.12 or newer. If not, stop and tell the user.
+   **Claude Code:** chats run the user's own Claude Code, with its login, from `<home>/.local/bin/claude` (where
+   its installer puts it). If that file is missing, tell the user that chats need Claude Code installed with the
+   native installer, and signed in.
 
 2. **Build:** in `<repo>`, run `npm ci` and `npm run build`.
 

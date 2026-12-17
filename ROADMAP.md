@@ -152,16 +152,17 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 11: Run chats
 
-- [ ] New chat and continue a chat from hangar18 (`query()` with `cwd`, `resume`), prompt in the editor with H2
-- [ ] One place drives a session at a time: in-memory running flag, Stop button
-- [ ] The run keeps going on the server when the browser closes
-- [ ] Check how the SDK signs in (Claude Code login or API key) before the first run
+- [x] New chat and continue a chat from hangar18 (`query()` with `cwd`, `resume`), plain-text prompt with
+  attached files (saved in `~/.hangar18/attachments`, their paths listed in the prompt)
+- [x] One place drives a session at a time: in-memory running flag, Stop button
+- [x] The run keeps going on the server when the browser closes
+- [x] Check how the SDK signs in: the user's own Claude Code (`~/.local/bin/claude`) and its login, as over SSH;
+  no API key. Permissions are as for `claude -p` until Phase 12: what would ask is denied
 
-## Phase 12: Permission prompts and titles
+## Phase 12: Permission prompts
 
 - [ ] `canUseTool` prompts held in memory: Allow once / Allow for this chat / Deny
 - [ ] "Waiting for approval" in the chat list
-- [ ] Rename a chat (`renameSession`)
 
 ---
 

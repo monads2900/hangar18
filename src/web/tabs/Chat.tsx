@@ -1,8 +1,9 @@
-import { Fragment, type RefObject, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import type { ChatRow, ChatSummary } from '../../shared/api.js';
-import { useLive } from '../live.js';
+import { post, useLive } from '../live.js';
 import { ChatText } from '../Markdown.js';
 import { timeAgo, whenGroup } from '../timeAgo.js';
+import { Composer } from './Composer.js';
 
 type Tool = Extract<ChatRow, { type: 'tool' }>;
 
@@ -214,36 +215,72 @@ const Jump = ({ box, rows }: { box: RefObject<HTMLDivElement | null>; rows: numb
   );
 };
 
-/** One chat: its title, the resume command, and the conversation with the jump pill beside it. */
-const Conversation = ({ base, chat, openList }: { base: string; chat: ChatSummary; openList: () => void }) => {
+const icon = (paths: string[]) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {paths.map((d) => (
+      <path key={d} d={d} />
+    ))}
+  </svg>
+);
+
+const CHATS_ICON = ['M8 9h8M8 13h5', 'M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z'];
+const PLUS_ICON = ['M12 5v14M5 12h14'];
+const CLOSE_ICON = ['M6 6l12 12M18 6L6 18'];
+
+/** Where a chat is: running, failed and why, or when it was last active. */
+const Status = ({ chat }: { chat: ChatSummary }) => {
+  if (chat.running) return <span className="chat-status running">Running…</span>;
+  if (chat.error) return <span className="chat-status failed">Failed: {chat.error}</span>;
+  return <span className="muted">Last active {timeAgo(chat.lastModified, Date.now())}</span>;
+};
+
+type HeadProps = { project: string; title: string; status: ReactNode; resume: ReactNode; openList: () => void };
+
+/** The title row; on a phone the chat bar, with the chat list and New chat buttons in the column on the right. */
+const ChatHead = ({ project, title, status, resume, openList }: HeadProps) => (
+  <div className="chat-head">
+    <div className="chat-head-title">
+      <h2>{title}</h2>
+      {status}
+    </div>
+    {resume}
+    <div className="chat-head-buttons">
+      <button type="button" className="chat-list-button" aria-label="All chats" onClick={openList}>
+        {icon(CHATS_ICON)}
+      </button>
+      <a href={`#/${encodeURIComponent(project)}/chat/new`} className="chat-list-button accent" aria-label="New chat">
+        {icon(PLUS_ICON)}
+      </a>
+    </div>
+  </div>
+);
+
+type ConversationProps = { project: string; base: string; chat: ChatSummary; openList: () => void };
+
+/** One chat: its title, the resume command, the conversation with the jump pill beside it, and the prompt. */
+const Conversation = ({ project, base, chat, openList }: ConversationProps) => {
   const rows = useLive<ChatRow[]>(`${base}/${chat.id}`);
   const box = useRef<HTMLDivElement>(null);
 
   return (
     <section className="chat">
-      <div className="chat-head">
-        <div className="chat-head-title">
-          <h2>{chat.title}</h2>
-          <span className="muted">Last active {timeAgo(chat.lastModified, Date.now())}</span>
-        </div>
-        <Resume id={chat.id} />
-        <button type="button" className="chat-list-button" aria-label="All chats" onClick={openList}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M8 9h8M8 13h5" />
-            <path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" />
-          </svg>
-        </button>
-      </div>
+      <ChatHead
+        project={project}
+        title={chat.title}
+        status={<Status chat={chat} />}
+        resume={<Resume id={chat.id} />}
+        openList={openList}
+      />
       <div className="chat-pane">
         <div ref={box} className="chat-scroll">
           {rows?.map((row, i) => {
@@ -261,9 +298,38 @@ const Conversation = ({ base, chat, openList }: { base: string; chat: ChatSummar
         </div>
         <Jump box={box} rows={rows?.length ?? 0} />
       </div>
+      <Composer
+        running={chat.running}
+        onSend={async (prompt) => {
+          await post(`${base}/${chat.id}`, { prompt });
+        }}
+        onStop={() => post(`${base}/${chat.id}/stop`, {})}
+      />
     </section>
   );
 };
+
+/** A chat not started yet: the first prompt starts Claude Code in the project's folder, and opens the chat. */
+const NewChat = ({ project, base, openList }: { project: string; base: string; openList: () => void }) => (
+  <section className="chat">
+    <ChatHead
+      project={project}
+      title="New chat"
+      status={<span className="muted">Claude Code in this project's folder</span>}
+      resume={null}
+      openList={openList}
+    />
+    <div className="chat-pane" />
+    <Composer
+      running={false}
+      onSend={async (prompt) => {
+        const { id } = (await (await post(base, { prompt })).json()) as { id: string };
+        location.hash = `#/${encodeURIComponent(project)}/chat/${id}`;
+      }}
+      onStop={() => undefined}
+    />
+  </section>
+);
 
 const GROUPS = ['Today', 'This week', 'Earlier'];
 
@@ -278,7 +344,9 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   if (!chats) return null;
-  const chat = chats.find((c) => c.id === id) ?? chats[0];
+  // A chat just started is running before its session file shows up in the list.
+  const started = { id, title: 'New chat', lastModified: Date.now(), running: true, error: '' };
+  const chat = id === 'new' ? undefined : id ? (chats.find((c) => c.id === id) ?? started) : chats[0];
   const now = Date.now();
   const shown = chats.filter((c) => c.title.toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -288,28 +356,24 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
         <div className="chat-list-head">
           <button
             type="button"
-            className="chat-list-button"
+            className="chat-list-button chat-list-close"
             aria-label="Close chat list"
             onClick={() => setOpen(false)}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            {icon(CLOSE_ICON)}
           </button>
           <h2>
-            Chats <span className="muted">· {project}</span>
+            Chats <span className="muted chat-list-project">· {project}</span>
           </h2>
+          <a
+            href={`#/${encodeURIComponent(project)}/chat/new`}
+            className="button accent"
+            onClick={() => setOpen(false)}
+          >
+            {icon(PLUS_ICON)}
+            New chat
+          </a>
         </div>
-        <span className="label chat-list-label">Chats</span>
         <input
           type="search"
           className="chat-search"
@@ -347,9 +411,9 @@ const Chat = ({ project, id }: { project: string; id: string }) => {
         </nav>
       </aside>
       {chat ? (
-        <Conversation key={chat.id} base={base} chat={chat} openList={() => setOpen(true)} />
+        <Conversation key={chat.id} project={project} base={base} chat={chat} openList={() => setOpen(true)} />
       ) : (
-        <p className="muted">No chats yet. Chats you have with Claude Code in this project's folder show up here.</p>
+        <NewChat project={project} base={base} openList={() => setOpen(true)} />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { type FSWatcher, watch } from 'node:fs';
+import { type FSWatcher, mkdirSync, watch } from 'node:fs';
 import { join, sep } from 'node:path';
 import { sessionsDir } from '../core/chats.js';
 import { SERVED_FILES } from '../core/projects.js';
@@ -32,6 +32,17 @@ const fileNamed = (relative: string) => {
   return Object.keys(SERVED_FILES).find((name) => SERVED_FILES[name] === relative);
 };
 
+/**
+ * Watches the folder Claude Code keeps the project's sessions in, made first when the project has no chats yet, so
+ * the first chat shows up live too.
+ */
+const watchChats = (changes: Changes, name: string, path: string) => {
+  mkdirSync(sessionsDir(path), { recursive: true });
+  return watchDir(sessionsDir(path), false, () =>
+    changes.emit('change', { type: 'file', project: name, file: 'chats' }),
+  );
+};
+
 /** Emits a change whenever the registry or a registered project's served files, media, chats or settings change. */
 const watchProjects = async () => {
   const changes: Changes = new EventEmitter();
@@ -48,10 +59,7 @@ const watchProjects = async () => {
       return [
         ...watchDir(path, false, onChange),
         ...watchDir(join(path, '.hangar18'), true, (file) => onChange(`.hangar18/${file.replaceAll(sep, '/')}`)),
-        // A folder that doesn't exist yet (no chats) is watched after the next registry change or restart.
-        ...watchDir(sessionsDir(path), false, () =>
-          changes.emit('change', { type: 'file', project: name, file: 'chats' }),
-        ),
+        ...watchChats(changes, name, path),
       ];
     });
   };

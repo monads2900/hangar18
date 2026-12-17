@@ -1354,9 +1354,160 @@ body {
   gap: 2px;
 }
 
-/* Only phones have the chat list button, the list's own head, the search and the groups. */
-.chat-list-button,
-.chat-list-head,
+/* The list's head: "Chats" and New chat; on a phone also the close button and the project's name. */
+.chat-list-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.chat-list-head h2 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-list-head .button {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: var(--size-12);
+}
+
+.chat-list-head .button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.chat-status {
+  font-size: 11px;
+}
+
+.chat-status.running {
+  color: #b4b9ff;
+}
+
+.chat-status.failed {
+  color: #f5a3a3;
+}
+
+/* The prompt, below the conversation: attached files, the text, then the paperclip, the hint and Send. */
+.composer {
+  flex: none;
+  display: grid;
+  grid-template: "files files files" "text text text" "attach hint send" / auto 1fr auto;
+  align-items: center;
+  margin: 0 52px 20px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.composer textarea {
+  grid-area: text;
+  min-height: 64px;
+  max-height: 240px;
+  field-sizing: content;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.composer textarea::placeholder {
+  color: #7d7d8e;
+}
+
+.composer-files {
+  grid-area: files;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 10px 0;
+  list-style: none;
+}
+
+.composer-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 2px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--size-12);
+}
+
+.composer-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-file-remove {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.composer-attach {
+  grid-area: attach;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  border-radius: 7px;
+  color: #9d9daf;
+  cursor: pointer;
+}
+
+.composer-attach:hover,
+.composer-attach:focus-within {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+/* The file input stays focusable for the keyboard; the paperclip is what shows. */
+.composer-attach-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.composer-hint {
+  grid-area: hint;
+  padding: 8px;
+  font-size: 11px;
+}
+
+.composer-send {
+  grid-area: send;
+  margin: 6px 10px 6px 0;
+}
+
+/* Only phones have the chat bar buttons, the Aa button, the list's close button and search, and the groups. */
+.chat-head-buttons,
+.chat-list-close,
+.chat-list-project,
 .chat-search,
 .chat-group {
   display: none;
@@ -1378,6 +1529,18 @@ body {
     background: var(--bg);
   }
 
+  .chat-head-buttons {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .chat-list-close,
+  .chat-list-project {
+    display: inline;
+  }
+
   .chat-list-button {
     width: 40px;
     height: 40px;
@@ -1393,21 +1556,30 @@ body {
     cursor: pointer;
   }
 
+  .chat-list-button.accent {
+    border-color: var(--button-border);
+    background: var(--button-fill);
+    color: var(--button-text);
+  }
+
   .chat-list-head {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    justify-content: flex-start;
     height: 52px;
+    margin: 0;
     padding: 0 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
   .chat-list-head h2 {
-    margin: 0;
-    font-size: var(--size-15);
-    font-weight: 600;
+    flex: 1;
     color: var(--text-strong);
+    font-size: var(--size-15);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .chat-list-head .button {
+    min-height: 40px;
   }
 
   .chat-list-head .muted {
@@ -1453,7 +1625,6 @@ body {
     text-align: center;
   }
 
-  .chat-list-label,
   .chat-list .intro,
   .chat-head .resume {
     display: none;
@@ -1475,6 +1646,53 @@ body {
   .chat-head-title {
     flex: 1;
     min-width: 0;
+  }
+
+  /* The prompt is pinned at the bottom: the paperclip, the text and Send in a row, attached files above them. */
+  .composer {
+    grid-template: "files files files" "attach text send" / auto 1fr auto;
+    align-items: end;
+    gap: 6px;
+    margin: 0 0 0 -14px;
+    padding: 8px;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: var(--bg);
+  }
+
+  .composer textarea {
+    min-height: 40px;
+    max-height: 120px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  .composer-files {
+    padding: 0;
+  }
+
+  .composer-attach {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .composer-hint,
+  .composer-send-label {
+    display: none;
+  }
+
+  .composer-send {
+    width: 40px;
+    min-height: 40px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
   }
 
   .chat-scroll {
