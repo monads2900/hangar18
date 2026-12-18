@@ -18,3 +18,20 @@ npm run build && npm start   # production build on http://127.0.0.1:4180
 ```
 
 See `CHANGELOG.md` for what it does and `CLAUDE.md` for conventions.
+
+## How it works
+
+Hangar 18 reads and writes a fixed set of markdown files in each registered project:
+
+- **`CHANGELOG.md`** (top-level, always in git) — what has been built, newest first
+- **`.hangar18/FEATURES.md`** — planned work, one H2 section per item
+- **`.hangar18/BUGS.md`** — known bugs, same format
+- **`.hangar18/SCRATCHPAD.md`** — free-form notes and drafts
+
+The registry lives in `~/.hangar18/registry.json` — a plain array of `{ name, path }` objects. That is the only state Hangar 18 owns.
+
+Chat sessions are Claude Code sessions on disk, run via the Agent SDK using the user's own `~/.local/bin/claude`. Hangar 18 is an API layer over them, not a wrapper.
+
+## Stack
+
+Node 22+ · TypeScript · Hono · React + Vite · Vitest · Biome · Claude Agent SDK
